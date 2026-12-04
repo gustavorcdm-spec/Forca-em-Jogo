@@ -1,6 +1,6 @@
 {
   "feature": "forca-em-jogo-pwa",
-  "timestamp": "2026-12-03T23:12:34.904Z",
+  "timestamp": "2026-12-04T14:52:27.058Z",
   "gitRev": null,
   "command": "node --test --test-reporter=tap",
   "reporter": "tap",
