@@ -10,7 +10,7 @@ export function renderReportView({ state, session, selectedStudentId }) {
   }
 
   return `
-    <section class="max-w-3xl mx-auto w-full px-4 py-5 pb-28 space-y-5 print-container animate-enter">
+    <section class="max-w-3xl mx-auto w-full px-4 py-5 pb-8 space-y-5 print-container animate-enter">
       <div class="card-hero-purple p-5 sm:p-6">
         <div class="relative z-10">
           <div class="flex flex-wrap items-start justify-between gap-3">

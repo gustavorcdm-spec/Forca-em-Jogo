@@ -29,7 +29,7 @@ export function renderWorkoutView({
 
   if (!access.allowed) {
     return `
-      <section class="max-w-3xl mx-auto w-full px-4 py-6 pb-32 animate-enter">
+      <section class="max-w-3xl mx-auto w-full px-4 py-6 pb-8 animate-enter">
         <div class="card-athletic border-[#B91C1C] bg-[#FEE2E2] p-6">
           <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#991B1B]">
             ${icon('lock', 'w-4 h-4')}
@@ -63,7 +63,7 @@ export function renderWorkoutView({
   const existingChallenge = (state.trainerChallenges || []).find((c) => c.teamId === student.teamId);
 
   return `
-    <section class="max-w-3xl mx-auto w-full px-4 py-5 pb-32 space-y-5 animate-enter">
+    <section class="max-w-3xl mx-auto w-full px-4 py-5 pb-8 space-y-5 animate-enter">
       <!-- Cabeçalho da Sessão + Check-in tátil -->
       <div class="card-athletic p-4 sm:p-5 bg-white">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

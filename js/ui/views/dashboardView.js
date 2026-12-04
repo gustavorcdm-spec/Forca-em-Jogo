@@ -28,7 +28,7 @@ export function renderDashboardView({ state, student, showRecoveryModal = false 
   const lightningHits = lightning.filter((r) => r.correct).length;
 
   return `
-    <section class="max-w-3xl mx-auto w-full px-4 py-5 pb-28 space-y-5 animate-enter">
+    <section class="max-w-3xl mx-auto w-full px-4 py-5 pb-8 space-y-5 animate-enter">
       <!-- Hero Banner Roxo + Amarelo -->
       <div class="card-hero-purple p-5 sm:p-6">
         <div class="relative z-10">

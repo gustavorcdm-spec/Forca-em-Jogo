@@ -181,6 +181,36 @@ function readPrescriptionForm(form, existing) {
   return { ...existing, title, exercises };
 }
 
+function renderFooter() {
+  return `
+    <footer class="bg-[#2E1065] text-white border-t-4 border-[#FFD426] no-print ${ui.session ? 'pb-28' : 'pb-8'} pt-7 px-4 mt-4">
+      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFD426] text-[#2E1065] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">
+            Projeto Demonstrativo · TCC
+          </span>
+          <p class="text-sm sm:text-base font-bold text-white leading-snug">
+            Desenvolvido por <span class="text-[#FFD426] font-extrabold">${escapeHtml(APP_CONFIG.AUTHOR)}</span>
+            <span class="block sm:inline text-xs font-medium text-[#DDD6FE] sm:ml-1.5">${escapeHtml(APP_CONFIG.INSTITUTION)}</span>
+          </p>
+          <p class="text-xs text-[#EDE9FE] font-medium">
+            ${escapeHtml(APP_CONFIG.FOOTER_DISCLAIMER)}
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:items-end gap-1.5 text-xs shrink-0">
+          <span class="font-mono-num font-bold text-[#FFD426]">© 2026 ${escapeHtml(APP_CONFIG.APP_NAME)}</span>
+          <a href="${escapeHtml(APP_CONFIG.GITHUB_URL)}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-[#EDE9FE] hover:text-[#FFD426] font-bold underline decoration-[#FFD426]/60 underline-offset-4 transition">
+            <span>Repositório GitHub</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  `;
+}
+
 function render() {
   const root = document.getElementById('app');
   if (!root) return;
@@ -244,6 +274,7 @@ function render() {
   root.innerHTML = `
     ${renderHeader(syncMeta, queueCount)}
     <main class="flex-1">${bodyHtml}</main>
+    ${renderFooter()}
     ${renderFloatingTimerPill()}
     ${renderBottomNav()}
   `;

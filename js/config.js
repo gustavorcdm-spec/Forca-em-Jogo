@@ -3,6 +3,8 @@ export const APP_CONFIG = {
   INSTITUTION: 'Centro Universitário IESB · Educação Física',
   AUTHOR: 'Gustavo Rocha Caldas',
   VERSION: '1.0.0',
+  FOOTER_DISCLAIMER: 'Projeto demonstrativo para o Projeto de Conclusão de Curso (TCC).',
+  GITHUB_URL: 'https://github.com/gustavorcdm-spec/Forca-em-Jogo',
 
   // Altere MOCK_MODE para false e cole a URL publicada do Web App do Google Apps Script
   MOCK_MODE: true,

@@ -6,7 +6,7 @@ export function renderAuthView({ urlParams, demoMode, authTab = 'student' }) {
   const qrCheckin = urlParams?.checkin;
 
   return `
-    <section class="max-w-xl mx-auto w-full px-4 py-6 pb-28 space-y-5 animate-enter">
+    <section class="max-w-xl mx-auto w-full px-4 py-6 pb-8 space-y-5 animate-enter">
       <!-- Poster de entrada Roxo + Amarelo -->
       <div class="card-hero-purple p-6 sm:p-7">
         <div class="relative z-10">

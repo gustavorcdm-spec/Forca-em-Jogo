@@ -26,7 +26,7 @@ export function renderScreeningView({
   const pacesScore = calculatePacesScore(pacesData);
 
   return `
-    <section class="max-w-3xl mx-auto w-full px-4 py-5 pb-32 space-y-5 animate-enter">
+    <section class="max-w-3xl mx-auto w-full px-4 py-5 pb-8 space-y-5 animate-enter">
       <div class="card-hero-purple p-4 sm:p-5">
         <div class="relative z-10">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFD426] text-[#2E1065] px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider">
