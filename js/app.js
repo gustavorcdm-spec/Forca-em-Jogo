@@ -64,7 +64,7 @@ function renderHeader(syncMeta, queueCount) {
     : APP_CONFIG.MOCK_MODE
       ? 'Modo Demo · 24 alunos'
       : isOnline
-        ? 'Online'
+        ? 'Online · Google Sheets'
         : 'Offline';
 
   return `
@@ -227,7 +227,7 @@ function render() {
   if (!ui.session) {
     bodyHtml = renderAuthView({
       urlParams,
-      demoMode: APP_CONFIG.MOCK_MODE,
+      demoMode: true,
       authTab: ui.authTab,
     });
   } else if (ui.session.role === 'teacher') {

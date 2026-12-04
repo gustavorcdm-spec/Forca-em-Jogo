@@ -7,18 +7,33 @@ import {
 import { createInitialMockState } from './mockData.js';
 import { readJson, writeJson } from './storage.js';
 
+function safeParseJson(raw, fallback) {
+  if (raw === undefined || raw === null || raw === '') return fallback;
+  if (typeof raw !== 'string') return raw;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
 export function createSyncEngine({ config = APP_CONFIG, storage = null, fetchFn = null } = {}) {
   const listeners = new Set();
   const httpFetch = fetchFn || (typeof globalThis !== 'undefined' && globalThis.fetch ? globalThis.fetch.bind(globalThis) : null);
 
   let state = readJson(config.STORAGE_KEYS.STATE, null, storage) || createInitialMockState();
   let queue = readJson(config.STORAGE_KEYS.QUEUE, [], storage) || [];
-  let syncMeta = readJson(config.STORAGE_KEYS.META, {
-    mode: config.MOCK_MODE ? 'mock' : 'live',
-    status: config.MOCK_MODE ? 'Modo Demo (24 alunos)' : 'Sincronizado',
-    lastSyncedAt: null,
-    lastError: null,
-  }, storage);
+  const storedMeta = readJson(config.STORAGE_KEYS.META, null, storage);
+  const expectedMode = config.MOCK_MODE ? 'mock' : 'live';
+  let syncMeta =
+    storedMeta && storedMeta.mode === expectedMode
+      ? storedMeta
+      : {
+          mode: expectedMode,
+          status: config.MOCK_MODE ? 'Modo Demo (24 alunos)' : 'Online · Google Sheets',
+          lastSyncedAt: storedMeta?.lastSyncedAt || null,
+          lastError: null,
+        };
 
   function persistAll() {
     writeJson(config.STORAGE_KEYS.STATE, state, storage);
@@ -301,7 +316,8 @@ export function createSyncEngine({ config = APP_CONFIG, storage = null, fetchFn 
     queue = [];
     syncMeta = {
       ...syncMeta,
-      status: 'Online · Sincronizado',
+      mode: 'live',
+      status: 'Online · Google Sheets',
       lastSyncedAt: new Date().toISOString(),
       lastError: null,
     };
@@ -318,8 +334,41 @@ export function createSyncEngine({ config = APP_CONFIG, storage = null, fetchFn 
       if (!response.ok) return false;
       const payload = await response.json();
       if (payload?.ok && payload?.data?.students?.length) {
-        state = { ...state, ...payload.data };
-        syncMeta = { ...syncMeta, status: 'Online · Sincronizado', lastSyncedAt: new Date().toISOString() };
+        const d = payload.data;
+        state = {
+          ...state,
+          students: d.students,
+          prescriptions: d.prescriptions?.length ? d.prescriptions : state.prescriptions,
+          sessions: (d.sessions || []).map((s) => ({
+            ...s,
+            week: Number(s.week || 1),
+            pse: Number(s.pse || 6),
+            exercises: Array.isArray(s.exercises) ? s.exercises : safeParseJson(s.exercisesJson, []),
+            challengeCards: Array.isArray(s.challengeCards) ? s.challengeCards : safeParseJson(s.challengeCardsJson, []),
+          })),
+          recoveries: (d.recoveries || []).map((r) => ({
+            ...r,
+            week: Number(r.week || 1),
+            durationMinutes: Number(r.durationMinutes || 15),
+          })),
+          lightningResponses: (d.lightningResponses || []).map((r) => ({
+            ...r,
+            correct: r.correct === true || r.correct === 'TRUE' || r.correct === 'true',
+          })),
+          dropoutContacts: d.dropoutContacts || [],
+          trainerChallenges: (d.trainerChallenges || []).map((c) => ({
+            ...c,
+            cardIds: Array.isArray(c.cardIds) ? c.cardIds : safeParseJson(c.cardIdsJson, []),
+            approved: c.approved === true || c.approved === 'TRUE' || c.approved === 'true',
+          })),
+        };
+        syncMeta = {
+          ...syncMeta,
+          mode: 'live',
+          status: 'Online · Google Sheets',
+          lastSyncedAt: new Date().toISOString(),
+          lastError: null,
+        };
         persistAll();
         notify();
         return true;

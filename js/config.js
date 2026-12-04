@@ -7,8 +7,8 @@ export const APP_CONFIG = {
   GITHUB_URL: 'https://github.com/gustavorcdm-spec/Forca-em-Jogo',
 
   // Altere MOCK_MODE para false e cole a URL publicada do Web App do Google Apps Script
-  MOCK_MODE: true,
-  APPS_SCRIPT_URL: '',
+  MOCK_MODE: false,
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbw_IuY-TcAd_gclmkh4FMtAk37m2ykFHW9nuv6Qd5GWU5uY3UncVVIuKWCTz9HzkjFJ/exec',
 
   // PIN administrativo para acesso do professor coordenador e dos estagiários
   ADMIN_PIN: '2026',
