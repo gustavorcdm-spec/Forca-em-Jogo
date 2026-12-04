@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "large": true,
+  "documentationContract": "onp-docs-v1",
+  "domains": [
+    "avaliacao",
+    "docente",
+    "gamificacao",
+    "sync",
+    "treino",
+    "triagem"
+  ],
+  "clientRequest": "Sou estudante de educação física e estou fazendo meu projeto final de curso, que será baseada em um jogo sério, quer funcionará através de um aplicativo. O contexto do projeto e todo o estudo está no docuemnto anexo do google docs.e no contexo emmd. esse código são só instruções iniciais, faça todo o trabalho com a skill para termos o melhor app possível.",
+  "review": {
+    "summary": "Revisão semântica completa de PRD, ADR, TDD, Spec, Pesquisa, Tarefas e Constituição executável (P-001 a P-010) para a feature inicial forca-em-jogo-pwa; sem conflitos com features anteriores e todas as decisões Q-001..Q-004 confirmadas pelo cliente.",
+    "reviewer": "antigravity-091eba38-e30a-47d0-9bf8-d27daf211b1c",
+    "conflicts": [],
+    "fingerprint": "f1175091052135c454587cd0e845c56a717eec2e6a28fd3a732d4acd34e4f074",
+    "ownFingerprint": "f1175091052135c454587cd0e845c56a717eec2e6a28fd3a732d4acd34e4f074",
+    "reviewedAt": "2026-12-03T21:46:44.033Z",
+    "documents": [
+      ".spec/features/forca-em-jogo-pwa/prd.md",
+      ".spec/features/forca-em-jogo-pwa/adr.md",
+      ".spec/features/forca-em-jogo-pwa/design.md",
+      ".spec/features/forca-em-jogo-pwa/spec.md",
+      ".spec/features/forca-em-jogo-pwa/tasks.md",
+      ".spec/features/forca-em-jogo-pwa/research.md",
+      ".spec/constituicao.md",
+      "onpspec.config.json"
+    ]
+  },
+  "decisions": []
+}

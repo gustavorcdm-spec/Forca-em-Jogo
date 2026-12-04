@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#2E1065"/>
+  <rect x="44" y="44" width="1112" height="542" rx="32" fill="#FFFFFF" stroke="#FFD426" stroke-width="6"/>
+  <rect x="88" y="88" width="260" height="44" rx="22" fill="#FFD426"/>
+  <text x="218" y="117" text-anchor="middle" fill="#2E1065" font-family="system-ui, sans-serif" font-size="18" font-weight="800">IESB · JOGO SÉRIO PWA</text>
+  <text x="88" y="218" fill="#2E1065" font-family="system-ui, sans-serif" font-size="72" font-weight="900">Força em Jogo</text>
+  <text x="88" y="276" fill="#4C1D95" font-family="system-ui, sans-serif" font-size="30" font-weight="600">Musculação Gamificada contra a Evasão e o Sedentarismo</text>
+  <rect x="88" y="346" width="310" height="156" rx="22" fill="#4C1D95"/>
+  <text x="116" y="396" fill="#FFD426" font-family="system-ui, sans-serif" font-size="22" font-weight="800">Selo Base Segura</text>
+  <text x="116" y="436" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="20">5 padrões motores +</text>
+  <text x="116" y="466" fill="#EDE9FE" font-family="system-ui, sans-serif" font-size="20">autonomia pela PSE</text>
+  <rect x="424" y="346" width="320" height="156" rx="22" fill="#FFD426"/>
+  <text x="452" y="396" fill="#2E1065" font-family="system-ui, sans-serif" font-size="22" font-weight="800">Constância Cooperativa</text>
+  <text x="452" y="436" fill="#2E1065" font-family="system-ui, sans-serif" font-size="20">Equipes de 4 integrantes</text>
+  <text x="452" y="466" fill="#4C1D95" font-family="system-ui, sans-serif" font-size="20">sem ranking punitivo</text>
+  <rect x="770" y="346" width="342" height="156" rx="22" fill="#F8F7FC" stroke="#2E1065" stroke-width="3"/>
+  <text x="798" y="396" fill="#2E1065" font-family="system-ui, sans-serif" font-size="22" font-weight="800">12 Semanas · Offline</text>
+  <text x="798" y="436" fill="#4C1D95" font-family="system-ui, sans-serif" font-size="20">Cartas Relâmpago +</text>
+  <text x="798" y="466" fill="#4C1D95" font-family="system-ui, sans-serif" font-size="20">Relatório Individual</text>
+</svg>

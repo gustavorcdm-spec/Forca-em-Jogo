@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "sinais": {
+    "VERIFY_FALHOU::forca-em-jogo-pwa::AC-018": {
+      "codigo": "VERIFY_FALHOU",
+      "feature": "forca-em-jogo-pwa",
+      "ref": "AC-018",
+      "ocorrencias": 1,
+      "primeiraVez": "2026-12-03T21:45:57.841Z",
+      "ultimaVez": "2026-12-03T21:45:57.841Z",
+      "gitRev": null
+    }
+  }
+}

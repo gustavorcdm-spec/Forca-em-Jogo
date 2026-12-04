@@ -1,0 +1,15 @@
+{
+  "testCommand": "node --test --test-reporter=tap",
+  "reporter": "tap",
+  "testGlobs": [
+    "tests/**/*.test.js"
+  ],
+  "srcGlobs": [
+    "js/**/*.js",
+    "backend/**/*.gs",
+    "css/**/*.css",
+    "sw.js",
+    "manifest.json",
+    "index.html"
+  ]
+}

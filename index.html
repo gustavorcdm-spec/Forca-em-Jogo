@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Força em Jogo — Musculação Gamificada contra a Evasão e o Sedentarismo</title>
+  <meta name="description" content="Aplicativo Web Progressivo (PWA) do projeto Força em Jogo (IESB): musculação supervisionada com Teoria da Autodeterminação, Cartas Relâmpago, PSE e acompanhamento em tempo real.">
+  <meta name="theme-color" content="#4C1D95">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Open Graph & Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Força em Jogo — Musculação Gamificada">
+  <meta property="og:description" content="Jogo sério e acompanhamento de musculação baseado na Teoria da Autodeterminação contra a evasão nos primeiros 90 dias.">
+  <meta property="og:image" content="./assets/og-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Força em Jogo — Musculação Gamificada">
+  <meta name="twitter:description" content="PWA de musculação supervisionada com Selo Base Segura, Cartas Relâmpago, PSE e Painel Docente.">
+  <meta name="twitter:image" content="./assets/og-cover.svg">
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.svg">
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F8F7FC',
+            royal: '#4C1D95',
+            plum: '#2E1065',
+            solar: '#FFD426',
+            ink: '#1E1038',
+          },
+          fontFamily: {
+            display: ['Bricolage Grotesque', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="./css/theme.css">
+</head>
+<body class="bg-canvas text-ink min-h-screen antialiased selection:bg-[#FFD426] selection:text-[#2E1065]">
+  <div id="app" class="min-h-screen flex flex-col">
+    <main class="max-w-3xl mx-auto w-full px-4 py-12">
+      <div class="card-hero-purple p-6 text-center">
+        <div class="relative z-10">
+          <span class="inline-block rounded-full bg-[#FFD426] text-[#2E1065] px-3 py-1 text-xs font-extrabold uppercase tracking-wider">Força em Jogo · IESB</span>
+          <h1 class="text-2xl font-extrabold mt-3 text-white">Preparando seu treino...</h1>
+          <p class="text-sm text-[#EDE9FE] mt-1">Carregando prescrições, cartas educativas e painel local.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-region" aria-live="polite" aria-atomic="true" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none space-y-2"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

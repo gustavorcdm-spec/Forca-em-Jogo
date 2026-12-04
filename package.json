@@ -1,0 +1,7 @@
+{
+  "name": "forca-em-jogo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Força em Jogo: Musculação Gamificada contra a Evasão e o Sedentarismo (PWA)"
+}

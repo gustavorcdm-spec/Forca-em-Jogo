@@ -1,0 +1,369 @@
+{
+  "version": 2,
+  "engine": ".agents/skills/onp-spec-driven/scripts/onp-spec.mjs",
+  "config": {
+    "maxParalelas": 3,
+    "model": null,
+    "esforco": "medium",
+    "permissionMode": "acceptEdits",
+    "allowedTools": null,
+    "sandbox": "workspace-write",
+    "quotaCommand": null,
+    "modelsCommand": null,
+    "notifications": {
+      "enabled": false,
+      "command": null
+    },
+    "quota": {
+      "thresholdPercent": 5,
+      "pollIntervalMs": 60000
+    }
+  },
+  "testCommand": "node --test --test-reporter=tap",
+  "runId": "For-a-em-Jogo-forca-em-jogo-pwa-mx82w9ie-95a7d3af",
+  "feature": "forca-em-jogo-pwa",
+  "agent": "antigravity",
+  "modo": "paralelo",
+  "paralelizar": null,
+  "modeloForcado": null,
+  "esforcoForcado": null,
+  "geradoEm": "2026-12-03 21:40",
+  "createdAt": "2026-12-03T21:40:21.159Z",
+  "branchTrabalho": "spec/forca-em-jogo-pwa",
+  "baseDir": ".spec/features/forca-em-jogo-pwa",
+  "artifactDir": ".spec/features/forca-em-jogo-pwa",
+  "specDir": ".spec",
+  "repoName": "Força em Jogo",
+  "logsDir": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-logs",
+  "ondas": [
+    [
+      "faixa-1",
+      "faixa-2",
+      "faixa-3"
+    ],
+    [
+      "faixa-4",
+      "faixa-5",
+      "faixa-6"
+    ],
+    [
+      "faixa-7",
+      "faixa-8",
+      "faixa-9"
+    ],
+    [
+      "faixa-10"
+    ]
+  ],
+  "faixas": [
+    {
+      "id": "faixa-1",
+      "branch": "spec/forca-em-jogo-pwa-faixa-1-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-1-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-001",
+          "titulo": "Shell PWA, identidade visual editorial e assets",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "index.html",
+            "manifest.json",
+            "sw.js",
+            "css/theme.css",
+            "assets/favicon.svg",
+            "assets/icon-192.svg",
+            "assets/icon-512.svg",
+            "assets/og-cover.svg"
+          ],
+          "refs": [
+            "US-004",
+            "US-010",
+            "AC-008",
+            "AC-019"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-001 — \"Shell PWA, identidade visual editorial e assets\"\n  critérios/refs: AC-008 (Registro da sessão de treino e avaliação da zona de PSE da fase), AC-019 (Atualização otimista e fila de reenvio offline em localStorage)\n  arquivos permitidos (e seus testes): index.html, manifest.json, sw.js, css/theme.css, assets/favicon.svg, assets/icon-192.svg, assets/icon-512.svg, assets/og-cover.svg\n  mensagem de commit: \"T-001 forca-em-jogo-pwa: Shell PWA, identidade visual editorial e assets\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-2",
+      "branch": "spec/forca-em-jogo-pwa-faixa-2-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-2-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-002",
+          "titulo": "Configuração central e catálogo científico do TCC",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "js/config.js",
+            "js/domain/constants.js"
+          ],
+          "refs": [
+            "US-002",
+            "US-003",
+            "US-004",
+            "US-005",
+            "US-006",
+            "US-007",
+            "AC-001",
+            "AC-003",
+            "AC-005",
+            "AC-006",
+            "AC-009",
+            "AC-011",
+            "AC-013",
+            "AC-014",
+            "AC-015"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-002 — \"Configuração central e catálogo científico do TCC\"\n  critérios/refs: AC-001 (Autenticação de aluno e professor por código e PIN), AC-003 (Bloqueio de treino quando PAR-Q possui resposta positiva), AC-005 (Cálculo automático do IPAQ versão curta), AC-006 (Pontuação da escala PACES com itens reversos), AC-009 (Cronômetro de descanso de 60 a 90 segundos integrado a Cartas Relâmpago), AC-011 (Liberação automática do Selo Base Segura ao validar os 5 padrões), AC-013 (Carta de Recuperação limitada a uma utilização por mês), AC-014 (Regras das Fases 1, 2 e 3 aplicadas à prescrição e missões), AC-015 (Validação de equilíbrio motor no Desafio do Treinador (Fase 3))\n  arquivos permitidos (e seus testes): js/config.js, js/domain/constants.js\n  mensagem de commit: \"T-002 forca-em-jogo-pwa: Configuração central e catálogo científico do TCC\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-3",
+      "branch": "spec/forca-em-jogo-pwa-faixa-3-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-3-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-003",
+          "titulo": "Regras puras de domínio (triagem, avaliações, treino, gamificação, docente e relatório)",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "js/domain/rules.js"
+          ],
+          "refs": [
+            "US-001",
+            "US-002",
+            "US-003",
+            "US-004",
+            "US-005",
+            "US-006",
+            "US-007",
+            "US-008",
+            "US-009",
+            "AC-001",
+            "AC-003",
+            "AC-004",
+            "AC-005",
+            "AC-006",
+            "AC-007",
+            "AC-008",
+            "AC-009",
+            "AC-010",
+            "AC-011",
+            "AC-012",
+            "AC-013",
+            "AC-014",
+            "AC-015",
+            "AC-016",
+            "AC-017",
+            "AC-018"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-003 — \"Regras puras de domínio (triagem, avaliações, treino, gamificação, docente e relatório)\"\n  critérios/refs: AC-001 (Autenticação de aluno e professor por código e PIN), AC-003 (Bloqueio de treino quando PAR-Q possui resposta positiva), AC-004 (Desbloqueio mediante liberação médica registrada pelo professor), AC-005 (Cálculo automático do IPAQ versão curta), AC-006 (Pontuação da escala PACES com itens reversos), AC-007 (Registro e comparação da bateria física (Semana 1 vs. Semana 12)), AC-008 (Registro da sessão de treino e avaliação da zona de PSE da fase), AC-009 (Cronômetro de descanso de 60 a 90 segundos integrado a Cartas Relâmpago), AC-010 (Check-in presencial na sessão (QR Code ou registro em sala)), AC-011 (Liberação automática do Selo Base Segura ao validar os 5 padrões), AC-012 (Visão cooperativa de equipe sem ranking punitivo nem vazamento LGPD), AC-013 (Carta de Recuperação limitada a uma utilização por mês), AC-014 (Regras das Fases 1, 2 e 3 aplicadas à prescrição e missões), AC-015 (Validação de equilíbrio motor no Desafio do Treinador (Fase 3)), AC-016 (Detecção automática de Alerta de Risco de Evasão), AC-017 (Registro presencial sem celular e edição de prescrição por ID), AC-018 (Geração do Relatório Individual de Evolução das 12 semanas)\n  arquivos permitidos (e seus testes): js/domain/rules.js\n  mensagem de commit: \"T-003 forca-em-jogo-pwa: Regras puras de domínio (triagem, avaliações, treino, gamificação, docente e relatório)\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-4",
+      "branch": "spec/forca-em-jogo-pwa-faixa-4-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-4-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-004",
+          "titulo": "Persistência local, base realista de 24 alunos e motor de sync otimista",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "js/data/storage.js",
+            "js/data/mockData.js",
+            "js/data/syncEngine.js"
+          ],
+          "refs": [
+            "US-001",
+            "US-008",
+            "US-010",
+            "AC-001",
+            "AC-017",
+            "AC-019"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-004 — \"Persistência local, base realista de 24 alunos e motor de sync otimista\"\n  critérios/refs: AC-001 (Autenticação de aluno e professor por código e PIN), AC-017 (Registro presencial sem celular e edição de prescrição por ID), AC-019 (Atualização otimista e fila de reenvio offline em localStorage)\n  arquivos permitidos (e seus testes): js/data/storage.js, js/data/mockData.js, js/data/syncEngine.js\n  mensagem de commit: \"T-004 forca-em-jogo-pwa: Persistência local, base realista de 24 alunos e motor de sync otimista\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-5",
+      "branch": "spec/forca-em-jogo-pwa-faixa-5-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-5-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-005",
+          "titulo": "Utilitários de interface, parse de QR Code e proteção XSS",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "js/ui/utils.js"
+          ],
+          "refs": [
+            "US-001",
+            "US-004",
+            "US-010",
+            "AC-002",
+            "AC-008",
+            "AC-019"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-005 — \"Utilitários de interface, parse de QR Code e proteção XSS\"\n  critérios/refs: AC-002 (Reconhecimento de parâmetros de QR Code na URL), AC-008 (Registro da sessão de treino e avaliação da zona de PSE da fase), AC-019 (Atualização otimista e fila de reenvio offline em localStorage)\n  arquivos permitidos (e seus testes): js/ui/utils.js\n  mensagem de commit: \"T-005 forca-em-jogo-pwa: Utilitários de interface, parse de QR Code e proteção XSS\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-6",
+      "branch": "spec/forca-em-jogo-pwa-faixa-6-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-6-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-006",
+          "titulo": "Telas de autenticação, painel do aluno e triagem/avaliações",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "js/ui/views/authView.js",
+            "js/ui/views/dashboardView.js",
+            "js/ui/views/screeningView.js"
+          ],
+          "refs": [
+            "US-001",
+            "US-002",
+            "US-003",
+            "US-005",
+            "US-006",
+            "AC-001",
+            "AC-002",
+            "AC-003",
+            "AC-005",
+            "AC-006",
+            "AC-011",
+            "AC-012",
+            "AC-013"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-006 — \"Telas de autenticação, painel do aluno e triagem/avaliações\"\n  critérios/refs: AC-001 (Autenticação de aluno e professor por código e PIN), AC-002 (Reconhecimento de parâmetros de QR Code na URL), AC-003 (Bloqueio de treino quando PAR-Q possui resposta positiva), AC-005 (Cálculo automático do IPAQ versão curta), AC-006 (Pontuação da escala PACES com itens reversos), AC-011 (Liberação automática do Selo Base Segura ao validar os 5 padrões), AC-012 (Visão cooperativa de equipe sem ranking punitivo nem vazamento LGPD), AC-013 (Carta de Recuperação limitada a uma utilização por mês)\n  arquivos permitidos (e seus testes): js/ui/views/authView.js, js/ui/views/dashboardView.js, js/ui/views/screeningView.js\n  mensagem de commit: \"T-006 forca-em-jogo-pwa: Telas de autenticação, painel do aluno e triagem/avaliações\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-7",
+      "branch": "spec/forca-em-jogo-pwa-faixa-7-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-7-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-007",
+          "titulo": "Tela de sessão de treino, PSE, cronômetro 60–90s, Cartas Relâmpago e Desafio do Treinador",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "js/ui/views/workoutView.js"
+          ],
+          "refs": [
+            "US-004",
+            "US-007",
+            "AC-008",
+            "AC-009",
+            "AC-010",
+            "AC-014",
+            "AC-015"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-007 — \"Tela de sessão de treino, PSE, cronômetro 60–90s, Cartas Relâmpago e Desafio do Treinador\"\n  critérios/refs: AC-008 (Registro da sessão de treino e avaliação da zona de PSE da fase), AC-009 (Cronômetro de descanso de 60 a 90 segundos integrado a Cartas Relâmpago), AC-010 (Check-in presencial na sessão (QR Code ou registro em sala)), AC-014 (Regras das Fases 1, 2 e 3 aplicadas à prescrição e missões), AC-015 (Validação de equilíbrio motor no Desafio do Treinador (Fase 3))\n  arquivos permitidos (e seus testes): js/ui/views/workoutView.js\n  mensagem de commit: \"T-007 forca-em-jogo-pwa: Tela de sessão de treino, PSE, cronômetro 60–90s, Cartas Relâmpago e Desafio do Treinador\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-8",
+      "branch": "spec/forca-em-jogo-pwa-faixa-8-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-8-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-008",
+          "titulo": "Painel do Professor/Estagiários e Relatório Individual (Semana 12)",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "js/ui/views/teacherView.js",
+            "js/ui/views/reportView.js"
+          ],
+          "refs": [
+            "US-002",
+            "US-003",
+            "US-005",
+            "US-007",
+            "US-008",
+            "US-009",
+            "AC-004",
+            "AC-007",
+            "AC-011",
+            "AC-015",
+            "AC-016",
+            "AC-017",
+            "AC-018"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-008 — \"Painel do Professor/Estagiários e Relatório Individual (Semana 12)\"\n  critérios/refs: AC-004 (Desbloqueio mediante liberação médica registrada pelo professor), AC-007 (Registro e comparação da bateria física (Semana 1 vs. Semana 12)), AC-011 (Liberação automática do Selo Base Segura ao validar os 5 padrões), AC-015 (Validação de equilíbrio motor no Desafio do Treinador (Fase 3)), AC-016 (Detecção automática de Alerta de Risco de Evasão), AC-017 (Registro presencial sem celular e edição de prescrição por ID), AC-018 (Geração do Relatório Individual de Evolução das 12 semanas)\n  arquivos permitidos (e seus testes): js/ui/views/teacherView.js, js/ui/views/reportView.js\n  mensagem de commit: \"T-008 forca-em-jogo-pwa: Painel do Professor/Estagiários e Relatório Individual (Semana 12)\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-9",
+      "branch": "spec/forca-em-jogo-pwa-faixa-9-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-9-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-009",
+          "titulo": "Orquestrador principal, navegação inferior fixa e registro de Service Worker",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "js/app.js"
+          ],
+          "refs": [
+            "US-001",
+            "US-004",
+            "US-010",
+            "AC-001",
+            "AC-002",
+            "AC-009",
+            "AC-019"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-009 — \"Orquestrador principal, navegação inferior fixa e registro de Service Worker\"\n  critérios/refs: AC-001 (Autenticação de aluno e professor por código e PIN), AC-002 (Reconhecimento de parâmetros de QR Code na URL), AC-009 (Cronômetro de descanso de 60 a 90 segundos integrado a Cartas Relâmpago), AC-019 (Atualização otimista e fila de reenvio offline em localStorage)\n  arquivos permitidos (e seus testes): js/app.js\n  mensagem de commit: \"T-009 forca-em-jogo-pwa: Orquestrador principal, navegação inferior fixa e registro de Service Worker\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    },
+    {
+      "id": "faixa-10",
+      "branch": "spec/forca-em-jogo-pwa-faixa-10-f3317d0e9376",
+      "worktree": "../onp-worktrees/Força em Jogo-forca-em-jogo-pwa-faixa-10-f3317d0e9376",
+      "tarefas": [
+        {
+          "id": "T-010",
+          "titulo": "Backend Google Apps Script (LockService + ID) e guia de deploy",
+          "modelo": null,
+          "esforco": "medium",
+          "arquivos": [
+            "backend/Code.gs",
+            "DEPLOY.md"
+          ],
+          "refs": [
+            "US-008",
+            "US-010",
+            "AC-017",
+            "AC-020"
+          ],
+          "prompt": "Você executa UMA tarefa da feature \"forca-em-jogo-pwa\" (fluxo onp-spec, spec-anchored).\nLeia primeiro: .spec/features/forca-em-jogo-pwa/spec.md, .spec/features/forca-em-jogo-pwa/tasks.md e .spec/constituicao.md.\n\nSua tarefa (somente ela):\nT-010 — \"Backend Google Apps Script (LockService + ID) e guia de deploy\"\n  critérios/refs: AC-017 (Registro presencial sem celular e edição de prescrição por ID), AC-020 (Concorrência com LockService e integridade por ID no backend Code.gs)\n  arquivos permitidos (e seus testes): backend/Code.gs, DEPLOY.md\n  mensagem de commit: \"T-010 forca-em-jogo-pwa: Backend Google Apps Script (LockService + ID) e guia de deploy\"\n\nRegras inegociáveis:\n- Todo critério de aceite referenciado vira teste com @spec:AC-xxx no título.\n- NUNCA enfraqueça, pule (skip/todo) ou apague um teste para passar — teste pulado não é prova e o audit acusa.\n- Rode os testes localmente com `node --test --test-reporter=tap` até passarem.\n- NÃO edite tasks.md, NÃO rode onp-spec verify/audit e NÃO toque em outras tarefas — o orquestrador cuida disso.\n- Specs, PRDs, ADRs, TDDs e documentos existentes são somente leitura. Nunca reformate, migre ou sobrescreva esses arquivos; mudanças de requisito exigem uma proposta separada e resposta do cliente.\n- Leia PRD, ADR, design.md e research.md quando existirem; pare e solicite decisão nativa se houver conflito de domínio/requisito/decisão. Nunca decida conflitos em headless.\n- Ao retomar após limite, inspecione git diff/log e continue o trabalho parcial sem repetir operações já concluídas.\n- Ao final de CADA tarefa: `git add` só no que você tocou e um commit próprio."
+        }
+      ]
+    }
+  ],
+  "sequenciais": [],
+  "concluidas": [],
+  "avisos": [],
+  "sourceFingerprint": "0425bf067682dc7e9f7922fabda1fc3872c5ba9b5ac1606024b3b6fe9d42c46d"
+}

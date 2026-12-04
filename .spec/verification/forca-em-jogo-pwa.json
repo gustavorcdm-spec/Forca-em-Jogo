@@ -1,0 +1,133 @@
+{
+  "feature": "forca-em-jogo-pwa",
+  "timestamp": "2026-12-03T23:12:34.904Z",
+  "gitRev": null,
+  "command": "node --test --test-reporter=tap",
+  "reporter": "tap",
+  "exitCode": 0,
+  "testsParsed": 21,
+  "results": {
+    "AC-001": {
+      "status": "pass",
+      "testName": "@spec:AC-001 autentica aluno por código/PIN e professor por PIN administrativo",
+      "method": "tap"
+    },
+    "AC-002": {
+      "status": "pass",
+      "testName": "@spec:AC-002 reconhece parâmetros de QR Code na URL",
+      "method": "tap"
+    },
+    "AC-003": {
+      "status": "pass",
+      "testName": "@spec:AC-003 @principle:P-007 bloqueia treino quando PAR-Q tem resposta positiva sem liberação médica",
+      "method": "tap"
+    },
+    "AC-004": {
+      "status": "pass",
+      "testName": "@spec:AC-004 desbloqueia treino após registro de liberação médica pelo professor",
+      "method": "tap"
+    },
+    "AC-005": {
+      "status": "pass",
+      "testName": "@spec:AC-005 calcula IPAQ curto em MET-min/semana e classifica nível de atividade",
+      "method": "tap"
+    },
+    "AC-006": {
+      "status": "pass",
+      "testName": "@spec:AC-006 calcula escala PACES invertendo corretamente os itens negativos",
+      "method": "tap"
+    },
+    "AC-007": {
+      "status": "pass",
+      "testName": "@spec:AC-007 compara bateria física Semana 1 vs Semana 12 com deltas e percentuais",
+      "method": "tap"
+    },
+    "AC-008": {
+      "status": "pass",
+      "testName": "@spec:AC-008 registra sessão otimista e avalia zona de PSE da fase",
+      "method": "tap"
+    },
+    "AC-009": {
+      "status": "pass",
+      "testName": "@spec:AC-009 contabiliza acerto de Carta Relâmpago educativa nos intervalos",
+      "method": "tap"
+    },
+    "AC-010": {
+      "status": "pass",
+      "testName": "@spec:AC-010 registra check-in presencial via QR ou app na assiduidade",
+      "method": "tap"
+    },
+    "AC-011": {
+      "status": "pass",
+      "testName": "@spec:AC-011 libera Selo Base Segura ao validar os 5 padrões motores fundamentais",
+      "method": "tap"
+    },
+    "AC-012": {
+      "status": "pass",
+      "testName": "@spec:AC-012 @principle:P-005 @principle:P-006 projeta visão cooperativa da equipe sem ranking de carga nem vazamento LGPD",
+      "method": "tap"
+    },
+    "AC-013": {
+      "status": "pass",
+      "testName": "@spec:AC-013 limita Carta de Recuperação a 1 uso por mês e compensa falta",
+      "method": "tap"
+    },
+    "AC-014": {
+      "status": "pass",
+      "testName": "@spec:AC-014 aplica prescrição e zona de PSE conforme Fases 1, 2 e 3",
+      "method": "tap"
+    },
+    "AC-015": {
+      "status": "pass",
+      "testName": "@spec:AC-015 valida equilíbrio motor do Desafio do Treinador na Fase 3",
+      "method": "tap"
+    },
+    "AC-016": {
+      "status": "pass",
+      "testName": "@spec:AC-016 detecta risco de evasão por 2 faltas seguidas ou PSE excessiva",
+      "method": "tap"
+    },
+    "AC-017": {
+      "status": "pass",
+      "testName": "@spec:AC-017 @principle:P-004 permite registro manual sem celular e edição de prescrição por ID mesmo fora de ordem",
+      "method": "tap"
+    },
+    "AC-018": {
+      "status": "pass",
+      "testName": "@spec:AC-018 gera Relatório Individual de Evolução consolidado da Semana 12",
+      "method": "tap"
+    },
+    "AC-019": {
+      "status": "pass",
+      "testName": "@spec:AC-019 mantém fila otimista offline em localStorage e limpa apenas após confirmação",
+      "method": "tap"
+    },
+    "AC-020": {
+      "status": "pass",
+      "testName": "@spec:AC-020 @principle:P-004 executa backend Code.gs com LockService (>=15s), idempotência e busca por id",
+      "method": "tap"
+    }
+  },
+  "principles": {
+    "P-007": {
+      "status": "pass",
+      "testName": "@spec:AC-003 @principle:P-007 bloqueia treino quando PAR-Q tem resposta positiva sem liberação médica"
+    },
+    "P-005": {
+      "status": "pass",
+      "testName": "@spec:AC-012 @principle:P-005 @principle:P-006 projeta visão cooperativa da equipe sem ranking de carga nem vazamento LGPD"
+    },
+    "P-006": {
+      "status": "pass",
+      "testName": "@spec:AC-012 @principle:P-005 @principle:P-006 projeta visão cooperativa da equipe sem ranking de carga nem vazamento LGPD"
+    },
+    "P-004": {
+      "status": "pass",
+      "testName": "@spec:AC-017 @principle:P-004 permite registro manual sem celular e edição de prescrição por ID mesmo fora de ordem"
+    },
+    "P-008": {
+      "status": "pass",
+      "testName": "@principle:P-008 valida estrutura PWA, acabamento comercial e escape XSS"
+    }
+  }
+}
