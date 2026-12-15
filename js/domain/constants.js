@@ -26,10 +26,69 @@ export const MOTOR_PATTERNS = [
   {
     id: 'core',
     name: 'Estabilizar o Core',
-    station: 'Estação 5 · Prancha / Pallof Press',
+    station: 'Estação 4 · Core / Prancha e Pallof',
     cue: 'Respiração contínua, pelve neutra e abdômen firme sem compensação lombar.',
   },
 ];
+
+export const TRAINING_STATIONS = [
+  {
+    id: 'estacao-1',
+    number: 1,
+    title: 'Estação 1 · Membros Inferiores (Agachar)',
+    qrParam: 'agachar',
+    description: 'Agachamento Goblet / Leg Press — 1 integrante executa enquanto os outros 2 cumprem 60–90s de intervalo ativo com Cartas Relâmpago.',
+  },
+  {
+    id: 'estacao-2',
+    number: 2,
+    title: 'Estação 2 · Cadeia Posterior (Dobradiça)',
+    qrParam: 'dobradica_quadril',
+    description: 'RDL / Mesa Flexora — rodízio em trio com controle excêntrico e foco postural.',
+  },
+  {
+    id: 'estacao-3',
+    number: 3,
+    title: 'Estação 3 · Empurrar (Peitoral / Ombros)',
+    qrParam: 'empurrar',
+    description: 'Supino Máquina / Desenvolvimento — rodízio em trio com pausa de 60–90s e revisão de respiração.',
+  },
+  {
+    id: 'estacao-4',
+    number: 4,
+    title: 'Estação 4 · Puxar & Estabilização do Core',
+    qrParam: 'puxar',
+    description: 'Puxada Frontal / Remada Baixa combinada à estabilização do core (Prancha / Pallof) em rodízio de trio.',
+  },
+];
+
+export const SAFETY_PROTOCOL = {
+  title: 'Protocolo de Segurança e Emergência (Item 7.3)',
+  emergencyNumber: '192',
+  emergencyService: 'SAMU 192',
+  rules: [
+    {
+      id: 'parq',
+      title: 'Conferência de PAR-Q e Liberação Médica',
+      detail: 'Verificar triagem pré-participação antes de iniciar o ciclo. Qualquer resposta positiva no PAR-Q exige avaliação e liberação médica registrada antes da prática.',
+    },
+    {
+      id: 'pa',
+      title: 'Aferição de Pressão Arterial em Mal-Estar',
+      detail: 'Em caso de relato ou sinal de mal-estar, interromper o exercício, acomodar o participante sentado e orientar/realizar aferição de pressão arterial antes de qualquer decisão.',
+    },
+    {
+      id: 'stop',
+      title: 'Sinais de Interrupção Imediata',
+      detail: 'Interromper imediatamente a sessão diante de dor no peito, tontura, falta de ar desproporcional, sudorese fria ou mal-estar agudo.',
+    },
+    {
+      id: 'supervision',
+      title: 'Supervisão Técnica Obrigatória',
+      detail: 'Nenhuma sessão pode ocorrer sem a presença do coordenador responsável ou de Monitores Voluntários sob supervisão direta.',
+    },
+  ],
+};
 
 export const PHASES = [
   {

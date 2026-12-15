@@ -1,3 +1,4 @@
+import { APP_CONFIG } from '../../config.js';
 import { buildIndividualEvolutionReport } from '../../domain/rules.js';
 import { escapeHtml, icon } from '../utils.js';
 
@@ -21,7 +22,10 @@ export function renderReportView({ state, session, selectedStudentId }) {
               </span>
               <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">${escapeHtml(report.studentName)}</h2>
               <p class="text-xs text-[#EDE9FE] mt-0.5">
-                Código <span class="font-mono-num font-extrabold text-[#FFD426]">${escapeHtml(report.studentCode)}</span> · Turma ${escapeHtml(report.turma)} · Centro Universitário IESB
+                Código <span class="font-mono-num font-extrabold text-[#FFD426]">${escapeHtml(report.studentCode)}</span> · ${escapeHtml(report.turmaLabel)} (${escapeHtml(report.turmaSchedule)}) · ${escapeHtml(APP_CONFIG.LOCATION_SHORT)}
+              </p>
+              <p class="text-[11px] text-[#DDD6FE] mt-0.5">
+                Centro Universitário IESB · Ciclo Março–Junho/2027 · Contrapartida (sem custo)
               </p>
             </div>
 
@@ -45,9 +49,9 @@ export function renderReportView({ state, session, selectedStudentId }) {
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5">
             <div class="rounded-2xl border-2 border-[#2E1065] bg-white p-3 text-[#1E1038]">
-              <div class="text-[11px] font-extrabold uppercase text-[#6B5E8A]">Assiduidade</div>
+              <div class="text-[11px] font-extrabold uppercase text-[#6B5E8A]">Frequência</div>
               <div class="font-mono-num text-2xl font-extrabold mt-0.5">${report.attendancePct}%</div>
-              <div class="text-[11px] font-bold text-[#4C3F6B]">${report.attendedCount}/${report.scheduledSessions} sessões</div>
+              <div class="text-[11px] font-bold text-[#4C3F6B]">${report.attendedCount}/${report.scheduledSessions} sessões (meta ≥ 80%)</div>
             </div>
             <div class="rounded-2xl border-2 border-[#2E1065] bg-[#FFD426] p-3 text-[#2E1065]">
               <div class="text-[11px] font-extrabold uppercase text-[#4C1D95]">Base Segura</div>
@@ -75,20 +79,41 @@ export function renderReportView({ state, session, selectedStudentId }) {
       </div>
 
       <div class="card-athletic p-5">
-        <h3 class="text-lg font-extrabold text-[#1E1038]">Aptidão Muscular — Semana 1 vs. Semana 12</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-[#1E1038]">Evolução Física — Semana 1 vs. Semana 12</h3>
+            <p class="text-xs text-[#4C3F6B] mt-0.5">Objetivo metodológico: <strong>acompanhar e descrever a evolução</strong> individual (sem grupo controle), incluindo cargas na zona de PSE.</p>
+          </div>
+          <span class="rounded-full bg-[#EDE9FE] text-[#4C1D95] px-3 py-1 text-[11px] font-extrabold">
+            Meta Sentar/Levantar: ≥ +${report.sitStandTargetPct}%
+          </span>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
-          ${report.physicalEvolution.map((m) => `
-            <div class="rounded-2xl border-2 border-[#DDD6FE] p-3.5 bg-[#F8F7FC]">
-              <div class="text-xs font-extrabold uppercase text-[#4C1D95]">${escapeHtml(m.label)}</div>
-              <div class="mt-2 flex items-baseline justify-between font-mono-num">
-                <span class="text-sm font-bold text-[#6B5E8A]">${m.initial !== null ? `${m.initial} ${m.unit}` : '—'} →</span>
-                <span class="text-xl font-extrabold text-[#1E1038]">${m.final !== null ? `${m.final} ${m.unit}` : 'Pendente'}</span>
+          ${report.physicalEvolution.map((m) => {
+            const isSitStand = m.key === 'sitStand30s';
+            const pctLabel = m.percentChange !== null ? `${m.percentChange >= 0 ? '+' : ''}${m.percentChange}%` : null;
+            return `
+              <div class="rounded-2xl border-2 p-3.5 ${isSitStand ? 'border-[#2E1065] bg-[#FEF9C3]/40' : 'border-[#DDD6FE] bg-[#F8F7FC]'}">
+                <div class="text-xs font-extrabold uppercase text-[#4C1D95]">${escapeHtml(m.label)}</div>
+                <div class="mt-2 flex items-baseline justify-between font-mono-num">
+                  <span class="text-sm font-bold text-[#6B5E8A]">${m.initial !== null ? `${m.initial} ${m.unit}` : '—'} →</span>
+                  <span class="text-xl font-extrabold text-[#1E1038]">${m.final !== null ? `${m.final} ${m.unit}` : 'Pendente'}</span>
+                </div>
+                <div class="text-xs font-extrabold mt-1 ${m.delta > 0 ? 'text-[#047857]' : 'text-[#6B5E8A]'}">
+                  ${m.delta !== null ? `Variação: ${m.delta >= 0 ? '+' : ''}${m.delta} ${m.unit} (${pctLabel})` : 'Aguardando Semana 12'}
+                </div>
+                ${isSitStand ? `
+                  <div class="text-[11px] font-bold mt-1 ${report.meetsSitStandTarget === true ? 'text-[#047857]' : report.meetsSitStandTarget === false ? 'text-[#B91C1C]' : 'text-[#4C1D95]'}">
+                    ${report.meetsSitStandTarget === true
+                      ? `✓ Meta mínima (+${report.sitStandTargetPct}%) alcançada`
+                      : report.meetsSitStandTarget === false
+                        ? `Abaixo da meta mínima de +${report.sitStandTargetPct}%`
+                        : `Meta mínima: +${report.sitStandTargetPct}% na Semana 12`}
+                  </div>
+                ` : ''}
               </div>
-              <div class="text-xs font-extrabold mt-1 ${m.delta > 0 ? 'text-[#047857]' : 'text-[#6B5E8A]'}">
-                ${m.delta !== null ? `Ganho: ${m.delta >= 0 ? '+' : ''}${m.delta} ${m.unit} (${m.percentChange ?? 0}%)` : 'Aguardando Semana 12'}
-              </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       </div>
 
@@ -108,6 +133,9 @@ export function renderReportView({ state, session, selectedStudentId }) {
         </div>
         <p class="text-xs text-[#4C3F6B] mt-4 border-t-2 border-[#EDE9FE] pt-3 font-medium">
           <strong class="text-[#1E1038]">Recomendação de continuidade:</strong> manter frequência mínima de 2 a 3 sessões semanais de treinamento resistido, utilizando a escala PSE (6–8) para autorregulação segura das cargas.
+        </p>
+        <p class="text-[11px] text-[#6B5E8A] mt-2 font-medium">
+          <strong>Nota metodológica e institucional:</strong> os registros servem para <strong>acompanhar e descrever a evolução</strong> dos participantes no projeto <em>Força em Jogo</em> (${escapeHtml(APP_CONFIG.LOCATION_SHORT)}, Contrapartida sem custo; ${escapeHtml(APP_CONFIG.DIRECT_COST_NOTE)}).
         </p>
       </div>
     </section>

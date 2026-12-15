@@ -1,11 +1,40 @@
 import { APP_CONFIG } from '../../config.js';
-import { MOTOR_PATTERNS } from '../../domain/constants.js';
+import { MOTOR_PATTERNS, SAFETY_PROTOCOL, TRAINING_STATIONS } from '../../domain/constants.js';
 import {
+  canAccessWorkout,
   detectDropoutRisk,
   evaluateParq,
+  formatTelHref,
+  formatTurmaLabel,
+  getTurmaSchedule,
   motorMasteryProgress,
+  normalizeTurma,
 } from '../../domain/rules.js';
 import { escapeHtml, formatDateBR, icon } from '../utils.js';
+
+function renderEmergencyBadge(student) {
+  const ecName = student?.emergencyContactName || student?.screening?.emergencyContact?.name || '';
+  const ecPhone = student?.emergencyContactPhone || student?.screening?.emergencyContact?.phone || '';
+  const telHref = formatTelHref(ecPhone);
+  if (!ecName && !ecPhone) {
+    return `<div class="text-xs text-[#6B5E8A] font-medium">Contato de emergência: <em>não informado</em></div>`;
+  }
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DDD6FE] bg-white px-3 py-2 text-xs">
+      <div class="text-[#1E1038]">
+        <span class="font-extrabold text-[#4C1D95]">Emergência:</span>
+        <span class="font-bold">${escapeHtml(ecName || 'Contato cadastrado')}</span>
+        ${ecPhone ? `<span class="font-mono-num text-[#4C3F6B]"> · ${escapeHtml(ecPhone)}</span>` : ''}
+      </div>
+      ${telHref ? `
+        <a href="${escapeHtml(telHref)}" class="inline-flex items-center gap-1 rounded-lg bg-[#2E1065] text-[#FFD426] px-2.5 py-1 font-extrabold hover:opacity-90">
+          ${icon('phone', 'w-3.5 h-3.5')}
+          <span>Ligar</span>
+        </a>
+      ` : ''}
+    </div>
+  `;
+}
 
 export function renderTeacherView({
   state,
@@ -14,16 +43,22 @@ export function renderTeacherView({
   selectedPrescriptionId = 'PRESC-FASE-2',
   creatingNewStudent = false,
   turmaFilter = 'ALL',
+  showSafetyProtocol = false,
 }) {
   const students = state.students || [];
   const filteredStudents =
-    turmaFilter === 'ALL' ? students : students.filter((s) => s.turma === turmaFilter);
+    turmaFilter === 'ALL'
+      ? students
+      : students.filter((s) => normalizeTurma(s.turma) === turmaFilter);
 
   const selectedStudent =
     students.find((s) => s.id === selectedStudentId) || students[0];
 
   const atRiskList = students
-    .map((s) => ({ student: s, risk: detectDropoutRisk(s, state.sessions) }))
+    .map((s) => ({
+      student: s,
+      risk: detectDropoutRisk(s, state.sessions, state.recoveries, state.currentYearMonth),
+    }))
     .filter((entry) => entry.risk.atRisk);
 
   const parqPendingList = students.filter((s) => {
@@ -38,6 +73,25 @@ export function renderTeacherView({
   const retainedCount = students.filter((s) => Number(s.consecutiveAbsences || 0) < 2).length;
   const retentionPct = students.length ? Math.round((retainedCount / students.length) * 100) : 0;
 
+  const currentMonth = state.currentYearMonth || '';
+  const activeStudents = students.filter((s) => canAccessWorkout(s).allowed);
+  const avgAttendancePct = activeStudents.length
+    ? Math.round(
+        (activeStudents.reduce((acc, s) => {
+          const monthSes = (state.sessions || []).filter(
+            (ses) => ses.studentId === s.id && (!currentMonth || String(ses.date || '').startsWith(currentMonth))
+          ).length;
+          const monthRec = (state.recoveries || []).filter(
+            (rec) => rec.studentId === s.id && (!currentMonth || rec.yearMonth === currentMonth)
+          ).length;
+          const ratio = Math.min(1, (monthSes + monthRec) / APP_CONFIG.MONTHLY_ATTENDANCE_TARGET);
+          return acc + ratio;
+        }, 0) /
+          activeStudents.length) *
+          100
+      )
+    : 0;
+
   return `
     <section class="max-w-4xl mx-auto w-full px-4 py-5 pb-8 space-y-5 animate-enter">
       <!-- Painel Roxo de Coordenação + 4 KPIs -->
@@ -47,40 +101,46 @@ export function renderTeacherView({
             <div>
               <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFD426] text-[#2E1065] px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider">
                 ${icon('shield', 'w-3.5 h-3.5')}
-                <span>Coordenação Docente · IESB</span>
+                <span>Coordenação & Monitores Voluntários · IESB</span>
               </span>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Monitoramento (${students.length} alunos)</h2>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-2">Acompanhamento (${students.length} participantes · 8 trios)</h2>
+              <p class="text-xs text-[#DDD6FE] mt-0.5">${escapeHtml(APP_CONFIG.LOCATION_SHORT)} · Mar–Jun/2027 · Contrapartida (sem custo)</p>
             </div>
-            <div class="flex gap-1.5">
-              ${['ALL', 'A', 'B'].map((t) => `
+            <div class="flex flex-wrap gap-1.5">
+              ${['ALL', '1', '2'].map((t) => `
                 <button type="button" data-action="set-turma-filter" data-turma="${t}"
                   class="touch-target rounded-xl px-3 text-xs font-extrabold border-2 border-[#2E1065] cursor-pointer transition ${turmaFilter === t ? 'bg-[#FFD426] text-[#2E1065]' : 'bg-white text-[#2E1065] hover:bg-[#EDE9FE]'}">
-                  ${t === 'ALL' ? `Todas (${students.length})` : `Turma ${t}`}
+                  ${t === 'ALL' ? `Todas (${students.length})` : t === '1' ? 'Turma 1 (18h)' : 'Turma 2 (19h)'}
                 </button>
               `).join('')}
+              <button type="button" data-action="toggle-safety-protocol" aria-expanded="${showSafetyProtocol}"
+                class="touch-target rounded-xl px-3 text-xs font-extrabold border-2 border-[#2E1065] cursor-pointer transition inline-flex items-center gap-1.5 ${showSafetyProtocol ? 'bg-[#FEE2E2] text-[#991B1B]' : 'bg-[#B91C1C] text-white hover:opacity-95'}">
+                ${icon('phone', 'w-3.5 h-3.5')}
+                <span>Protocolo de Segurança / SAMU 192</span>
+              </button>
             </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
             <div class="rounded-2xl border-2 border-[#2E1065] bg-white p-3 text-[#1E1038]">
-              <div class="text-[11px] font-extrabold uppercase text-[#6B5E8A]">Retenção Ativa</div>
+              <div class="text-[11px] font-extrabold uppercase text-[#6B5E8A]">Permanência</div>
               <div class="font-mono-num text-2xl font-extrabold mt-0.5">${retentionPct}%</div>
-              <div class="text-[11px] font-bold ${retentionPct >= APP_CONFIG.RETENTION_TARGET_PERCENT ? 'text-[#047857]' : 'text-[#B91C1C]'}">Meta TCC ≥ ${APP_CONFIG.RETENTION_TARGET_PERCENT}%</div>
+              <div class="text-[11px] font-bold ${retentionPct >= APP_CONFIG.RETENTION_TARGET_PERCENT ? 'text-[#047857]' : 'text-[#B91C1C]'}">Meta ≥ ${APP_CONFIG.RETENTION_TARGET_PERCENT}% (≥ ${APP_CONFIG.MIN_COMPLETERS_TARGET} concl.)</div>
+            </div>
+            <div class="rounded-2xl border-2 border-[#2E1065] bg-white p-3 text-[#1E1038]">
+              <div class="text-[11px] font-extrabold uppercase text-[#6B5E8A]">Frequência Média</div>
+              <div class="font-mono-num text-2xl font-extrabold mt-0.5">${avgAttendancePct}%</div>
+              <div class="text-[11px] font-bold ${avgAttendancePct >= APP_CONFIG.ATTENDANCE_TARGET_PERCENT ? 'text-[#047857]' : 'text-[#B91C1C]'}">Meta ≥ ${APP_CONFIG.ATTENDANCE_TARGET_PERCENT}% (alerta &lt; 7/mês)</div>
             </div>
             <div class="rounded-2xl border-2 border-[#2E1065] bg-[#FFD426] p-3 text-[#2E1065]">
               <div class="text-[11px] font-extrabold uppercase text-[#4C1D95]">Selo Base Segura</div>
               <div class="font-mono-num text-2xl font-extrabold mt-0.5">${baseSeguraPct}%</div>
-              <div class="text-[11px] font-bold">${baseSeguraCount}/${students.length} (meta ${APP_CONFIG.BASE_SEGURA_TARGET_PERCENT}%)</div>
+              <div class="text-[11px] font-bold">${baseSeguraCount}/${students.length} (meta ≥ ${APP_CONFIG.BASE_SEGURA_TARGET_PERCENT}%)</div>
             </div>
             <div class="rounded-2xl border-2 border-[#2E1065] bg-white p-3 text-[#1E1038]">
-              <div class="text-[11px] font-extrabold uppercase text-[#6B5E8A]">Risco de Evasão</div>
-              <div class="font-mono-num text-2xl font-extrabold text-[#B91C1C] mt-0.5">${atRiskList.length}</div>
-              <div class="text-[11px] font-medium text-[#4C3F6B]">≥ 2 faltas ou PSE ≥ 9</div>
-            </div>
-            <div class="rounded-2xl border-2 border-[#2E1065] bg-white p-3 text-[#1E1038]">
-              <div class="text-[11px] font-extrabold uppercase text-[#6B5E8A]">PAR-Q Pendente</div>
-              <div class="font-mono-num text-2xl font-extrabold text-[#4C1D95] mt-0.5">${parqPendingList.length}</div>
-              <div class="text-[11px] font-medium text-[#4C3F6B]">Aguardando médico</div>
+              <div class="text-[11px] font-extrabold uppercase text-[#6B5E8A]">Radar & PAR-Q</div>
+              <div class="font-mono-num text-2xl font-extrabold text-[#B91C1C] mt-0.5">${atRiskList.length} <span class="text-sm text-[#4C1D95]">/ ${parqPendingList.length}</span></div>
+              <div class="text-[11px] font-medium text-[#4C3F6B]">&lt; 7/mês, ≥ 2 faltas, PSE ≥ 9</div>
             </div>
           </div>
 
@@ -102,6 +162,8 @@ export function renderTeacherView({
         </div>
       </div>
 
+      ${showSafetyProtocol ? renderSafetyProtocolPanel(students, selectedStudent) : ''}
+
       ${teacherSubTab === 'alerts' ? renderAlertsTab(atRiskList, parqPendingList, state.dropoutContacts, state.trainerChallenges) : ''}
       ${teacherSubTab === 'mastery' ? renderMasteryTab(filteredStudents) : ''}
       ${teacherSubTab === 'assessments' ? renderAssessmentsTab(students, selectedStudent) : ''}
@@ -109,6 +171,58 @@ export function renderTeacherView({
       ${teacherSubTab === 'students' ? renderStudentsEditorTab(state, students, selectedStudent, creatingNewStudent) : ''}
       ${teacherSubTab === 'qrcodes' ? renderQrCodesTab(students) : ''}
     </section>
+  `;
+}
+
+function renderSafetyProtocolPanel(students, selectedStudent) {
+  return `
+    <div id="safety-protocol-panel" class="card-athletic border-[#B91C1C] bg-[#FEF2F2] p-4 sm:p-5 space-y-4 animate-enter">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#B91C1C] text-white px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">
+            ${icon('alert', 'w-3.5 h-3.5')}
+            <span>Emergência & Conduta Clínica</span>
+          </span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-[#7F1D1D] mt-1.5">${escapeHtml(SAFETY_PROTOCOL.title)}</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="tel:192" class="touch-target inline-flex items-center gap-2 rounded-xl border-2 border-[#2E1065] bg-[#B91C1C] text-white px-4 text-sm font-extrabold shadow-[0_3px_0_#2E1065] hover:opacity-95">
+            ${icon('phone', 'w-4 h-4')}
+            <span>Acionar SAMU (192)</span>
+          </a>
+          <button type="button" data-action="toggle-safety-protocol"
+            class="touch-target rounded-xl border-2 border-[#2E1065] bg-white text-[#2E1065] px-3 text-xs font-extrabold cursor-pointer">
+            Fechar
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${SAFETY_PROTOCOL.rules.map((rule) => `
+          <div class="rounded-2xl border-2 border-[#FECACA] bg-white p-3.5">
+            <div class="text-sm font-extrabold text-[#7F1D1D]">${escapeHtml(rule.title)}</div>
+            <p class="text-xs text-[#4C3F6B] mt-1 font-medium">${escapeHtml(rule.detail)}</p>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="rounded-2xl border-2 border-[#2E1065] bg-white p-3.5 space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label for="safety-select-student" class="text-xs font-extrabold uppercase text-[#4C1D95]">
+            Consultar Contato de Emergência do Participante
+          </label>
+          <select id="safety-select-student" data-action="teacher-select-student"
+            class="touch-target rounded-xl border-2 border-[#2E1065] bg-[#F8F7FC] px-3 text-xs font-bold">
+            ${students.map((s) => `
+              <option value="${escapeHtml(s.id)}" ${s.id === selectedStudent?.id ? 'selected' : ''}>
+                ${escapeHtml(s.code)} — ${escapeHtml(s.name)} (${escapeHtml(formatTurmaLabel(s.turma))})
+              </option>
+            `).join('')}
+          </select>
+        </div>
+        ${selectedStudent ? renderEmergencyBadge(selectedStudent) : ''}
+      </div>
+    </div>
   `;
 }
 
@@ -127,9 +241,10 @@ function renderAlertsTab(atRiskList, parqPendingList, contacts, trainerChallenge
             ${parqPendingList.map((s) => `
               <form class="form-parq-clearance rounded-2xl border-2 border-[#B91C1C] bg-[#FEE2E2]/70 p-4 space-y-2.5" data-student-id="${escapeHtml(s.id)}">
                 <div>
-                  <div class="font-extrabold text-[#1E1038]">${escapeHtml(s.name)} (${escapeHtml(s.code)} · Turma ${escapeHtml(s.turma)})</div>
+                  <div class="font-extrabold text-[#1E1038]">${escapeHtml(s.name)} (${escapeHtml(s.code)} · ${escapeHtml(formatTurmaLabel(s.turma))})</div>
                   <div class="text-xs font-semibold text-[#7F1D1D]">${escapeHtml(s.screening?.anamnese?.notes || 'PAR-Q positivo relatado.')}</div>
                 </div>
+                ${renderEmergencyBadge(s)}
                 <div class="flex flex-col sm:flex-row gap-2">
                   <input name="note" type="text" required placeholder="Ex.: Atestado médico validado em sala"
                     class="flex-1 touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 text-sm" />
@@ -145,8 +260,8 @@ function renderAlertsTab(atRiskList, parqPendingList, contacts, trainerChallenge
       </div>
 
       <div class="card-athletic p-4 sm:p-5">
-        <h3 class="text-lg font-extrabold text-[#1E1038]">Alertas de Risco de Evasão (${atRiskList.length})</h3>
-        <p class="text-xs text-[#4C3F6B] mt-0.5">Acionado automaticamente após 2 faltas seguidas ou relato de PSE ≥ 9.</p>
+        <h3 class="text-lg font-extrabold text-[#1E1038]">Radar de Evasão (${atRiskList.length})</h3>
+        <p class="text-xs text-[#4C3F6B] mt-0.5">Acionado automaticamente para frequência &lt; 7 sessões/mês, 2 faltas seguidas ou relato de PSE ≥ 9.</p>
         <div class="space-y-3 mt-3">
           ${atRiskList.map(({ student, risk }) => {
             const logs = (contacts || []).filter((c) => c.studentId === student.id);
@@ -154,13 +269,14 @@ function renderAlertsTab(atRiskList, parqPendingList, contacts, trainerChallenge
               <div class="rounded-2xl border-2 border-[#DDD6FE] p-4 bg-[#F8F7FC] space-y-2.5">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <div class="font-extrabold text-[#1E1038]">${escapeHtml(student.name)} (${escapeHtml(student.code)} · Turma ${escapeHtml(student.turma)})</div>
+                    <div class="font-extrabold text-[#1E1038]">${escapeHtml(student.name)} (${escapeHtml(student.code)} · ${escapeHtml(formatTurmaLabel(student.turma))})</div>
                     <div class="text-xs font-bold text-[#B91C1C] mt-0.5">${escapeHtml(risk.reasons.join(' · '))}</div>
                   </div>
                   <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full border border-[#B91C1C] bg-[#FEE2E2] text-[#991B1B]">
                     Risco ${escapeHtml(risk.severity)}
                   </span>
                 </div>
+                ${renderEmergencyBadge(student)}
                 ${logs.length ? `
                   <div class="text-xs bg-white border border-[#DDD6FE] rounded-xl p-2.5 text-[#4C3F6B] font-medium">
                     Último acolhimento (${formatDateBR(logs[logs.length - 1].date)}): ${escapeHtml(logs[logs.length - 1].note)}
@@ -219,7 +335,7 @@ function renderMasteryTab(students) {
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <div class="font-extrabold text-sm text-[#1E1038]">${escapeHtml(s.name)}</div>
-                  <div class="text-xs text-[#6B5E8A] font-mono-num">${escapeHtml(s.code)} · Turma ${escapeHtml(s.turma)}</div>
+                  <div class="text-xs text-[#6B5E8A] font-mono-num">${escapeHtml(s.code)} · ${escapeHtml(formatTurmaLabel(s.turma))}</div>
                 </div>
                 <span class="text-xs font-extrabold px-2.5 py-1 rounded-full border ${progress.hasSeloBaseSegura ? 'bg-[#FFD426] text-[#2E1065] border-[#2E1065]' : 'bg-white text-[#4C3F6B] border-[#DDD6FE]'}">
                   ${progress.hasSeloBaseSegura ? '★ Base Segura' : `${progress.validatedCount}/5`}
@@ -260,7 +376,7 @@ function renderMasteryTab(students) {
                 <tr>
                   <td class="py-2.5 pr-3">
                     <div class="font-extrabold text-[#1E1038]">${escapeHtml(s.name)}</div>
-                    <div class="text-xs text-[#6B5E8A] font-mono-num">${escapeHtml(s.code)} · Turma ${escapeHtml(s.turma)}</div>
+                    <div class="text-xs text-[#6B5E8A] font-mono-num">${escapeHtml(s.code)} · ${escapeHtml(formatTurmaLabel(s.turma))}</div>
                   </td>
                   ${MOTOR_PATTERNS.map((p) => {
                     const ok = Boolean(s.motorMastery?.[p.id]);
@@ -305,7 +421,7 @@ function renderAssessmentsTab(students, selectedStudent) {
           class="w-full touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 text-sm font-bold">
           ${students.map((s) => `
             <option value="${escapeHtml(s.id)}" ${s.id === selectedStudent.id ? 'selected' : ''}>
-              ${escapeHtml(s.code)} — ${escapeHtml(s.name)} (Turma ${escapeHtml(s.turma)})
+              ${escapeHtml(s.code)} — ${escapeHtml(s.name)} (${escapeHtml(formatTurmaLabel(s.turma))})
             </option>
           `).join('')}
         </select>
@@ -376,7 +492,7 @@ function renderPrescriptionsAndManualTab(state, students, selectedStudent, selec
           </select>
           <input name="pse" type="number" min="1" max="10" value="6" required aria-label="PSE"
             class="touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 font-mono-num text-sm font-bold" placeholder="PSE (1-10)" />
-          <input name="notes" type="text" value="Registrado pelo monitor em sala"
+          <input name="notes" type="text" value="Registrado pelo Monitor Voluntário em sala"
             class="touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 text-sm" />
         </div>
         <button type="submit" class="btn-kinetic-purple w-full sm:w-auto px-5 text-sm cursor-pointer">
@@ -515,20 +631,25 @@ function renderStudentsEditorTab(state, students, selectedStudent, creatingNewSt
         code: `ALN-${nextNumber}`,
         pin: `10${nextNumber}`,
         name: '',
-        age: 25,
-        turma: 'A',
+        age: 30,
+        turma: '1',
         teamId: teams[0]?.id || 'EQ-A1',
         currentWeek: state.currentWeek || 1,
         consecutiveAbsences: 0,
+        emergencyContactName: '',
+        emergencyContactPhone: '',
       }
     : selectedStudent;
+  const normalizedFormTurma = normalizeTurma(formStudent.turma);
+  const ecName = formStudent.emergencyContactName || formStudent.screening?.emergencyContact?.name || '';
+  const ecPhone = formStudent.emergencyContactPhone || formStudent.screening?.emergencyContact?.phone || '';
 
   return `
     <div class="card-athletic p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-lg font-extrabold text-[#1E1038]">Cadastro e Edição de Alunos (por ID)</h3>
-          <p class="text-xs text-[#4C3F6B]">Edite nome, idade, turma, equipe, semana do programa, faltas seguidas ou PIN.</p>
+          <p class="text-xs text-[#4C3F6B]">Público adulto sem limite máximo de idade · Edite turma, trio, contato de emergência, semana, faltas ou PIN.</p>
         </div>
         <button type="button" data-action="new-student-profile"
           class="btn-kinetic-purple px-4 text-xs sm:text-sm cursor-pointer">
@@ -537,16 +658,19 @@ function renderStudentsEditorTab(state, students, selectedStudent, creatingNewSt
       </div>
 
       ${!creatingNewStudent ? `
-        <div>
-          <label for="teacher-select-student-profile" class="block text-xs font-extrabold uppercase text-[#4C1D95] mb-1">Selecionar Participante</label>
-          <select id="teacher-select-student-profile" data-action="teacher-select-student"
-            class="w-full touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 text-sm font-bold">
-            ${students.map((s) => `
-              <option value="${escapeHtml(s.id)}" ${s.id === selectedStudent.id ? 'selected' : ''}>
-                ${escapeHtml(s.code)} — ${escapeHtml(s.name)} (Turma ${escapeHtml(s.turma)})
-              </option>
-            `).join('')}
-          </select>
+        <div class="space-y-2.5">
+          <div>
+            <label for="teacher-select-student-profile" class="block text-xs font-extrabold uppercase text-[#4C1D95] mb-1">Selecionar Participante</label>
+            <select id="teacher-select-student-profile" data-action="teacher-select-student"
+              class="w-full touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 text-sm font-bold">
+              ${students.map((s) => `
+                <option value="${escapeHtml(s.id)}" ${s.id === selectedStudent.id ? 'selected' : ''}>
+                  ${escapeHtml(s.code)} — ${escapeHtml(s.name)} (${escapeHtml(formatTurmaLabel(s.turma))})
+                </option>
+              `).join('')}
+            </select>
+          </div>
+          ${renderEmergencyBadge(selectedStudent)}
         </div>
       ` : ''}
 
@@ -566,26 +690,39 @@ function renderStudentsEditorTab(state, students, selectedStudent, creatingNewSt
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs font-bold text-[#4C3F6B] mb-1">Idade</label>
-            <input name="age" type="number" min="16" max="80" value="${Number(formStudent.age || 25)}" required
+            <label class="block text-xs font-bold text-[#4C3F6B] mb-1">Idade (informativo)</label>
+            <input name="age" type="number" min="18" value="${Number(formStudent.age || 30)}" required
               class="w-full touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 font-mono-num text-sm font-bold" />
           </div>
           <div>
             <label class="block text-xs font-bold text-[#4C3F6B] mb-1">Turma</label>
             <select name="turma" class="w-full touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 text-sm font-bold">
-              <option value="A" ${formStudent.turma === 'A' ? 'selected' : ''}>Turma A (14h)</option>
-              <option value="B" ${formStudent.turma === 'B' ? 'selected' : ''}>Turma B (15h)</option>
+              <option value="1" ${normalizedFormTurma === '1' ? 'selected' : ''}>Turma 1 (18h–18h50)</option>
+              <option value="2" ${normalizedFormTurma === '2' ? 'selected' : ''}>Turma 2 (19h–19h50)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#4C3F6B] mb-1">Equipe</label>
+            <label class="block text-xs font-bold text-[#4C3F6B] mb-1">Trio / Equipe</label>
             <select name="teamId" class="w-full touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 text-sm font-bold">
-              ${teams.map((t) => `<option value="${escapeHtml(t.id)}" ${formStudent.teamId === t.id ? 'selected' : ''}>${escapeHtml(t.name)} (T.${escapeHtml(t.turma)})</option>`).join('')}
+              ${teams.map((t) => `<option value="${escapeHtml(t.id)}" ${formStudent.teamId === t.id ? 'selected' : ''}>${escapeHtml(t.name)} (${escapeHtml(formatTurmaLabel(t.turma))})</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="block text-xs font-bold text-[#4C3F6B] mb-1">PIN de Acesso</label>
             <input name="pin" type="text" maxlength="6" value="${escapeHtml(formStudent.pin)}" required
+              class="w-full touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 font-mono-num text-sm font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border-2 border-[#DDD6FE] bg-[#F8F7FC] p-3">
+          <div>
+            <label class="block text-xs font-bold text-[#4C1D95] mb-1">Nome do Contato de Emergência</label>
+            <input name="emergencyContactName" type="text" value="${escapeHtml(ecName)}" placeholder="Ex.: Maria Souza (familiar)"
+              class="w-full touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#4C1D95] mb-1">Telefone de Emergência</label>
+            <input name="emergencyContactPhone" type="tel" inputmode="tel" value="${escapeHtml(ecPhone)}" placeholder="Ex.: (61) 99999-0000"
               class="w-full touch-target rounded-xl border-2 border-[#2E1065] bg-white px-3 font-mono-num text-sm font-bold" />
           </div>
         </div>
@@ -620,18 +757,19 @@ function renderQrCodesTab(students) {
   return `
     <div class="card-athletic p-4 sm:p-5 space-y-4">
       <div>
-        <h3 class="text-lg font-extrabold text-[#1E1038]">Etiquetas QR Code para Estações e Alunos</h3>
-        <p class="text-xs text-[#4C3F6B] mt-0.5">Use estas URLs nos QR Codes plastificados da academia para check-in direto na estação.</p>
+        <h3 class="text-lg font-extrabold text-[#1E1038]">Etiquetas QR Code — 4 Estações em Rodízio de Trios</h3>
+        <p class="text-xs text-[#4C3F6B] mt-0.5">Use estas URLs nos QR Codes plastificados da ${escapeHtml(APP_CONFIG.LOCATION_SHORT)} (1 trio por estação: 1 executa, 2 cumprem 60–90s com Cartas Relâmpago).</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono-num">
-        ${MOTOR_PATTERNS.map((p) => {
-          const url = `${origin}/?checkin=1&estacao=${encodeURIComponent(p.id)}`;
+        ${TRAINING_STATIONS.map((st) => {
+          const url = `${origin}/?checkin=1&estacao=${encodeURIComponent(st.qrParam)}`;
           return `
             <div class="rounded-2xl border-2 border-[#2E1065] p-3.5 bg-[#F8F7FC]">
               <div class="font-sans font-extrabold text-sm text-[#4C1D95] flex items-center gap-1.5">
                 ${icon('qr', 'w-4 h-4')}
-                <span>${escapeHtml(p.station)}</span>
+                <span>${escapeHtml(st.title)}</span>
               </div>
+              <p class="font-sans text-[11px] text-[#4C3F6B] mt-1">${escapeHtml(st.description)}</p>
               <div class="text-[#1E1038] break-all mt-1.5 font-semibold">${escapeHtml(url)}</div>
             </div>
           `;

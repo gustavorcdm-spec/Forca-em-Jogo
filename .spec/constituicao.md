@@ -38,7 +38,7 @@ Seguindo a Teoria da Autodeterminação, o jogo nunca premia nem ranqueia partic
 
 ## P-006 [DEVE] Privacidade clínica e pedagógica (LGPD)
 
-Respostas do PAR-Q, anamnese, cargas absolutas, resultados de testes físicos e alertas de risco de evasão são estritamente privados entre o próprio aluno e o professor/estagiários, jamais expostos aos colegas de equipe.
+Respostas do PAR-Q, contato de emergência, anamnese, cargas absolutas, resultados de testes físicos e alertas de risco de evasão são estritamente privados entre o próprio aluno e o coordenador/Monitores Voluntários, jamais expostos aos colegas de equipe.
 
 - verificação(teste): @principle:P-006
 

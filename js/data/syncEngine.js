@@ -2,6 +2,8 @@ import { APP_CONFIG } from '../config.js';
 import {
   canUseRecoveryCard,
   currentYearMonth,
+  getTurmaSchedule,
+  normalizeTurma,
   upsertById,
 } from '../domain/rules.js';
 import { createInitialMockState } from './mockData.js';
@@ -17,11 +19,48 @@ function safeParseJson(raw, fallback) {
   }
 }
 
+function normalizeStudentRecord(student) {
+  if (!student) return student;
+  const ecName = String(
+    student.emergencyContactName ?? student.screening?.emergencyContact?.name ?? ''
+  ).trim();
+  const ecPhone = String(
+    student.emergencyContactPhone ?? student.screening?.emergencyContact?.phone ?? ''
+  ).trim();
+  return {
+    ...student,
+    turma: normalizeTurma(student.turma),
+    emergencyContactName: ecName,
+    emergencyContactPhone: ecPhone,
+  };
+}
+
+function normalizeStateTeamsAndStudents(rawState) {
+  const defaultTeams = createInitialMockState().teams;
+  const existingTeams = Array.isArray(rawState?.teams) ? rawState.teams : [];
+  const mergedTeamsMap = new Map();
+  for (const t of defaultTeams) mergedTeamsMap.set(t.id, t);
+  for (const t of existingTeams) {
+    const turma = normalizeTurma(t.turma);
+    mergedTeamsMap.set(t.id, {
+      ...t,
+      turma,
+      schedule: getTurmaSchedule(turma),
+    });
+  }
+  return {
+    ...rawState,
+    teams: [...mergedTeamsMap.values()],
+    students: (rawState?.students || []).map(normalizeStudentRecord),
+  };
+}
+
 export function createSyncEngine({ config = APP_CONFIG, storage = null, fetchFn = null } = {}) {
   const listeners = new Set();
   const httpFetch = fetchFn || (typeof globalThis !== 'undefined' && globalThis.fetch ? globalThis.fetch.bind(globalThis) : null);
 
-  let state = readJson(config.STORAGE_KEYS.STATE, null, storage) || createInitialMockState();
+  const storedState = readJson(config.STORAGE_KEYS.STATE, null, storage);
+  let state = storedState ? normalizeStateTeamsAndStudents(storedState) : createInitialMockState();
   let queue = readJson(config.STORAGE_KEYS.QUEUE, [], storage) || [];
   const storedMeta = readJson(config.STORAGE_KEYS.META, null, storage);
   const expectedMode = config.MOCK_MODE ? 'mock' : 'live';
@@ -66,11 +105,29 @@ export function createSyncEngine({ config = APP_CONFIG, storage = null, fetchFn 
       case 'saveScreening': {
         const student = state.students.find((s) => s.id === payload.studentId);
         if (!student) throw new Error('Aluno não encontrado.');
+        const nextEcName =
+          payload.emergencyContactName !== undefined
+            ? String(payload.emergencyContactName || '').trim()
+            : payload.screening?.emergencyContact?.name !== undefined
+              ? String(payload.screening.emergencyContact.name || '').trim()
+              : (student.emergencyContactName || '');
+        const nextEcPhone =
+          payload.emergencyContactPhone !== undefined
+            ? String(payload.emergencyContactPhone || '').trim()
+            : payload.screening?.emergencyContact?.phone !== undefined
+              ? String(payload.screening.emergencyContact.phone || '').trim()
+              : (student.emergencyContactPhone || '');
         const updated = {
           ...student,
+          emergencyContactName: nextEcName,
+          emergencyContactPhone: nextEcPhone,
           screening: {
             ...student.screening,
             ...payload.screening,
+            emergencyContact: {
+              name: nextEcName,
+              phone: nextEcPhone,
+            },
           },
         };
         state = { ...state, students: upsertById(state.students, updated) };
@@ -169,16 +226,29 @@ export function createSyncEngine({ config = APP_CONFIG, storage = null, fetchFn 
       }
       case 'saveStudentProfile': {
         const existing = state.students.find((s) => s.id === payload.id);
+        const normalizedTurma = normalizeTurma(payload.turma ?? existing?.turma ?? '1');
+        const nextEcName = String(
+          payload.emergencyContactName ?? existing?.emergencyContactName ?? existing?.screening?.emergencyContact?.name ?? ''
+        ).trim();
+        const nextEcPhone = String(
+          payload.emergencyContactPhone ?? existing?.emergencyContactPhone ?? existing?.screening?.emergencyContact?.phone ?? ''
+        ).trim();
         const studentRecord = existing
           ? {
               ...existing,
               name: String(payload.name ?? existing.name).trim(),
               age: Number(payload.age ?? existing.age),
-              turma: String(payload.turma ?? existing.turma),
+              turma: normalizedTurma,
               teamId: String(payload.teamId ?? existing.teamId),
               currentWeek: Number(payload.currentWeek ?? existing.currentWeek),
               consecutiveAbsences: Number(payload.consecutiveAbsences ?? existing.consecutiveAbsences),
               pin: String(payload.pin ?? existing.pin),
+              emergencyContactName: nextEcName,
+              emergencyContactPhone: nextEcPhone,
+              screening: {
+                ...existing.screening,
+                emergencyContact: { name: nextEcName, phone: nextEcPhone },
+              },
             }
           : {
               id: payload.id,
@@ -186,12 +256,15 @@ export function createSyncEngine({ config = APP_CONFIG, storage = null, fetchFn 
               pin: String(payload.pin || '1025'),
               name: String(payload.name || 'Novo Participante').trim(),
               age: Number(payload.age || 25),
-              turma: String(payload.turma || 'A'),
+              turma: normalizedTurma,
               teamId: String(payload.teamId || 'EQ-A1'),
               currentWeek: Number(payload.currentWeek || state.currentWeek || 1),
               consecutiveAbsences: Number(payload.consecutiveAbsences || 0),
+              emergencyContactName: nextEcName,
+              emergencyContactPhone: nextEcPhone,
               screening: {
                 tcleAccepted: false,
+                emergencyContact: { name: nextEcName, phone: nextEcPhone },
                 anamnese: { goal: '', history: '', notes: '' },
                 parqAnswers: {},
                 medicalClearance: { approved: false, by: null, date: null, note: '' },
@@ -335,7 +408,7 @@ export function createSyncEngine({ config = APP_CONFIG, storage = null, fetchFn 
       const payload = await response.json();
       if (payload?.ok && payload?.data?.students?.length) {
         const d = payload.data;
-        state = {
+        state = normalizeStateTeamsAndStudents({
           ...state,
           students: d.students,
           prescriptions: d.prescriptions?.length ? d.prescriptions : state.prescriptions,
@@ -361,7 +434,7 @@ export function createSyncEngine({ config = APP_CONFIG, storage = null, fetchFn 
             cardIds: Array.isArray(c.cardIds) ? c.cardIds : safeParseJson(c.cardIdsJson, []),
             approved: c.approved === true || c.approved === 'TRUE' || c.approved === 'true',
           })),
-        };
+        });
         syncMeta = {
           ...syncMeta,
           mode: 'live',

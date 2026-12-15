@@ -15,7 +15,7 @@
 
 ## 2. Contexto e sistema atual
 
-Projeto novo (*greenfield*) concebido para o PCC I (2026) no IESB. Não há código legado pré-existente; os únicos artefatos de entrada são o documento acadêmico (`Modelo - Projeto Esportivo Social - IESB.md`), a constituição técnica (`gemini-code-1796332160363.md`) e a constituição executável em [constituicao.md](../../constituicao.md).
+Projeto desenvolvido para o PCC II (Educação Física — IESB), com execução prevista de **março a junho de 2027** na **Academia Bluefit Ceilândia** (Setor N, Quadra NN 7, Conjunto A, nº 44, Ceilândia, Brasília – DF, CEP 72225-071) em **Contrapartida (sem custo)** e custeio direto (R$ 2.360,00) com recursos próprios do coordenador. Os artefatos técnicos obedecem à constituição executável em [constituicao.md](../../constituicao.md).
 
 ## 3. Problema e motivação
 
@@ -86,10 +86,11 @@ Sequência estruturada em [Tarefas](tasks.md) (`T-001` a `T-010`):
 
 ## 8. Segurança e privacidade
 
-- **Autenticação:** aluno autentica por código (`ALN-01`..`ALN-24`) + PIN de 4 dígitos (ou link QR com confirmação de PIN); professor/estagiários usam PIN administrativo configurável em `js/config.js`.
-- **LGPD (Saúde e Educação Física):**
-  - PAR-Q, anamnese clínica, TCLE, cargas absolutas, testes físicos e alertas de risco de evasão ficam acessíveis apenas ao próprio aluno autenticado e ao perfil docente.
-  - A visão cooperativa de equipe expõe exclusivamente constância coletiva, meta semanal da equipe e selos coletivos.
+- **Autenticação:** aluno autentica por código (`ALN-01`..`ALN-24`) + PIN de 4 dígitos (ou link QR com confirmação de PIN); coordenador e Monitores Voluntários usam PIN administrativo configurável em `js/config.js`.
+- **Plano de Segurança (Item 7.3) e LGPD (Saúde e Educação Física):**
+  - PAR-Q, contato de emergência (`emergencyContactName`, `emergencyContactPhone` nas colunas finais da aba `Alunos`), anamnese clínica, TCLE, cargas absolutas, testes físicos e alertas de risco de evasão ficam acessíveis apenas ao próprio aluno autenticado e à equipe técnica (coordenador e Monitores Voluntários).
+  - O Painel Docente inclui bloco dedicado de Protocolo de Segurança com conferência PAR-Q, orientação de aferição de PA, sinais de interrupção imediata, atalho `tel:192` (SAMU 192), contato de emergência clicável do aluno e supervisão técnica obrigatória.
+  - A visão cooperativa do trio expõe exclusivamente constância coletiva (6–9 sessões/semana), meta mensal e selos conquistados.
 - **Proteção de código e DOM:** zero segredos em `console.log` (`P-010`), escape HTML (`escapeHtml`), validação defensiva de entradas numéricas.
 
 ## 9. Estratégia de testes
@@ -111,7 +112,7 @@ Sequência estruturada em [Tarefas](tasks.md) (`T-001` a `T-010`):
 
 ## 12. Métricas de sucesso
 
-- **Produto (TCC, janela de 12 semanas):** retenção ≥ 75% (≥ 18/24), frequência ≥ 80% (8–12 sessões/mês), Selo Base Segura ≥ 85% dos concluintes, melhora mensurável em testes físicos, PACES, IPAQ e acertos de Cartas Relâmpago.
+- **Produto (PCC II, janela de 12 semanas — abril a junho de 2027):** permanência ≥ 75% (≥ 18/24 concluintes), frequência média ≥ 80% (alerta < 7 sessões/mês ou 2 faltas consecutivas), Selo Base Segura ≥ 85% dos concluintes, meta mínima de +10% em Sentar e Levantar 30s, com finalidade de **acompanhar e descrever a evolução** (sem grupo controle) em testes físicos, cargas na zona de PSE, PACES, IPAQ e Cartas Relâmpago.
 - **Engenharia (imediato):** 100% dos ACs e princípios verdes no `onp-spec verify` e `onp-spec audit --ci` com código de saída `0`.
 
 ## 13. Glossário e domínios
@@ -136,7 +137,7 @@ Resumo no [ADR](adr.md): adotou-se Vanilla ES Modules + Tailwind CDN + Google Sh
 
 ## 16. Performance e capacidade
 
-- **Carga prevista:** 2 turmas separadas de 12 alunos + 3 profissionais (máximo 15 usuários simultâneos).
+- **Carga prevista:** 2 turmas separadas (Turma 1: 18h–18h50; Turma 2: 19h–19h50) de 12 alunos em 4 trios + coordenador e 2 Monitores Voluntários (máximo 15 usuários simultâneos).
 - **Orçamento:**
   - Feedback na interface após ação do aluno: **< 50 ms** (atualização otimista síncrona antes da rede).
   - Contenção máxima de escrita no `LockService`: **15.000 ms** de espera para serializar até 12 gravações concorrentes (~1,2s cada).

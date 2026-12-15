@@ -55,27 +55,53 @@ export function renderScreeningView({
         </div>
       </div>
 
-      ${activeSubTab === 'parq' ? renderParqForm(screening, parq) : ''}
+      ${activeSubTab === 'parq' ? renderParqForm(student, screening, parq) : ''}
       ${activeSubTab === 'ipaq' ? renderIpaqForm(ipaqCurrent, ipaqMoment, ipaqScoreInit, ipaqScoreFinal) : ''}
       ${activeSubTab === 'paces' ? renderPacesForm(pacesData, pacesScore, pacesMoment) : ''}
     </section>
   `;
 }
 
-function renderParqForm(screening, parq) {
+function renderParqForm(student, screening, parq) {
   const answers = screening.parqAnswers || {};
   const anamnese = screening.anamnese || {};
+  const ecName = student.emergencyContactName || screening.emergencyContact?.name || '';
+  const ecPhone = student.emergencyContactPhone || screening.emergencyContact?.phone || '';
 
   return `
     <form id="form-screening-parq" class="card-athletic p-4 sm:p-5 space-y-5">
       <div>
-        <h3 class="text-lg font-extrabold text-[#1E1038]">Termo de Consentimento (TCLE) & Anamnese</h3>
+        <h3 class="text-lg font-extrabold text-[#1E1038]">Termo de Consentimento (TCLE), Contato de Emergência & Anamnese</h3>
         <label class="tactile-tile flex items-start gap-3 mt-3 p-3.5 rounded-2xl bg-[#F5F3FF] cursor-pointer">
           <input type="checkbox" name="tcleAccepted" ${screening.tcleAccepted ? 'checked' : ''} required class="mt-0.5 w-5 h-5 accent-[#4C1D95] shrink-0" />
           <span class="text-sm text-[#1E1038]">
-            Li e concordo com o <strong>TCLE</strong> do projeto <em>Força em Jogo (IESB)</em>, autorizando a coleta anônima de indicadores físicos e de assiduidade sob proteção da LGPD.
+            Li e concordo com o <strong>TCLE</strong> do projeto <em>Força em Jogo (IESB · Academia Bluefit Ceilândia)</em>, declarando atender aos critérios de inclusão para público adulto (inatividade física há ≥ 6 meses ou histórico prévio de evasão e ausência de vínculo ativo com academias privadas) e autorizando o registro anônimo de indicadores para <strong>acompanhar e descrever a evolução</strong> sob proteção da LGPD.
           </span>
         </label>
+      </div>
+
+      <div class="rounded-2xl border-2 border-[#2E1065] bg-[#FEF9C3]/60 p-4 space-y-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-lg bg-[#2E1065] text-[#FFD426] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">
+            ${icon('phone', 'w-3.5 h-3.5')}
+            <span>Plano de Segurança · Contato de Emergência</span>
+          </span>
+          <p class="text-xs text-[#4C1D95] mt-1 font-medium">Preenchimento obrigatório para acionamento imediato em caso de intercorrência (privado: visível apenas para você e para a equipe técnica).</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="emergency-contact-name" class="block text-xs font-extrabold uppercase tracking-wide text-[#2E1065] mb-1">Nome do contato de emergência</label>
+            <input id="emergency-contact-name" name="emergencyContactName" type="text" required autocomplete="name"
+              placeholder="Ex.: Maria Souza (familiar)" value="${escapeHtml(ecName)}"
+              class="w-full touch-target rounded-xl border-2 border-[#2E1065] px-3 text-sm bg-white font-bold" />
+          </div>
+          <div>
+            <label for="emergency-contact-phone" class="block text-xs font-extrabold uppercase tracking-wide text-[#2E1065] mb-1">Telefone de emergência</label>
+            <input id="emergency-contact-phone" name="emergencyContactPhone" type="tel" inputmode="tel" required autocomplete="tel"
+              placeholder="Ex.: (61) 99999-0000" value="${escapeHtml(ecPhone)}"
+              class="w-full touch-target rounded-xl border-2 border-[#2E1065] px-3 text-sm bg-white font-mono-num font-bold" />
+          </div>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

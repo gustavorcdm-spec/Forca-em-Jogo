@@ -1,7 +1,7 @@
 {
   "name": "Força em Jogo — Musculação Gamificada",
   "short_name": "Força em Jogo",
-  "description": "Jogo sério em PWA para adesão ao treinamento resistido nos primeiros 90 dias (TCC Educação Física IESB).",
+  "description": "Jogo sério em PWA para acompanhar e descrever a evolução na adesão ao treinamento resistido nos primeiros 90 dias (PCC II · Educação Física IESB · Academia Bluefit Ceilândia).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

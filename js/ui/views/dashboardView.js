@@ -3,7 +3,9 @@ import {
   canAccessWorkout,
   canUseRecoveryCard,
   currentYearMonth,
+  formatTurmaLabel,
   getPhaseForWeek,
+  getTurmaSchedule,
   motorMasteryProgress,
   projectTeamCooperativeView,
 } from '../../domain/rules.js';
@@ -36,13 +38,16 @@ export function renderDashboardView({ state, student, showRecoveryModal = false 
             <div>
               <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFD426] text-[#2E1065] px-3 py-1 text-xs font-extrabold uppercase tracking-wider border border-[#2E1065]">
                 ${icon('flame', 'w-3.5 h-3.5')}
-                <span>Turma ${escapeHtml(student.turma)} · Semana ${student.currentWeek || 1}/12</span>
+                <span>${escapeHtml(formatTurmaLabel(student.turma))} · Semana ${student.currentWeek || 1}/12</span>
               </span>
               <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-3">
                 Olá, ${escapeHtml(student.name.split(' ')[0])}!
               </h2>
               <p class="text-sm text-[#EDE9FE] mt-1">
                 ${escapeHtml(phase.name)} · <strong class="text-[#FFD426]">${escapeHtml(phase.prescription)}</strong> (PSE ${phase.pseMin}–${phase.pseMax})
+              </p>
+              <p class="text-xs text-[#DDD6FE] mt-0.5 font-medium">
+                Academia Bluefit Ceilândia · ${escapeHtml(getTurmaSchedule(student.turma))}
               </p>
             </div>
             <div class="flex flex-col items-end gap-1.5">
@@ -88,9 +93,9 @@ export function renderDashboardView({ state, student, showRecoveryModal = false 
         <div class="card-athletic p-5">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <span class="inline-block rounded-lg bg-[#EDE9FE] text-[#4C1D95] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">1 · Pertencimento · Meta Cooperativa</span>
-              <h3 class="text-xl font-extrabold text-[#1E1038] mt-1">Equipe ${escapeHtml(teamView.teamName)}</h3>
-              <p class="text-xs text-[#4C3F6B] mt-0.5">Meta coletiva de 2–3 sessões/semana. Sem ranking punitivo por carga.</p>
+              <span class="inline-block rounded-lg bg-[#EDE9FE] text-[#4C1D95] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">1 · Pertencimento · Meta Cooperativa em Trio</span>
+              <h3 class="text-xl font-extrabold text-[#1E1038] mt-1">Trio ${escapeHtml(teamView.teamName)}</h3>
+              <p class="text-xs text-[#4C3F6B] mt-0.5">Meta semanal do trio: <strong>${teamView.weeklyGoal} a ${teamView.weeklyGoalMax} sessões/semana</strong> (${teamView.memberCount} integrantes × 2–3 sessões) · Meta individual: &gt; 7 sessões/mês. Sem ranking punitivo por carga.</p>
             </div>
             <div class="text-right font-mono-num bg-[#2E1065] text-[#FFD426] px-3 py-1.5 rounded-xl border border-[#2E1065]">
               <div class="text-xl font-extrabold leading-none">${teamView.monthlyProgressPct}%</div>
@@ -102,7 +107,7 @@ export function renderDashboardView({ state, student, showRecoveryModal = false 
             <div class="h-full bg-[#FFD426] rounded-full transition-all duration-300" style="width: ${teamView.monthlyProgressPct}%"></div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
             ${teamView.members.map((m) => `
               <div class="rounded-2xl border-2 px-3 py-2.5 ${m.hasSeloBaseSegura ? 'border-[#2E1065] bg-[#FEF9C3]' : 'border-[#DDD6FE] bg-[#F8F7FC]'}">
                 <div class="text-sm font-extrabold text-[#1E1038] truncate">${escapeHtml(m.firstName)}</div>
@@ -124,7 +129,7 @@ export function renderDashboardView({ state, student, showRecoveryModal = false 
           <div>
             <span class="inline-block rounded-lg bg-[#FFD426] text-[#2E1065] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">2 · Competência · Domínio Motor</span>
             <h3 class="text-xl font-extrabold text-[#1E1038] mt-1">Passaporte Base Segura (5 Padrões)</h3>
-            <p class="text-xs text-[#4C3F6B] mt-0.5">Carimbos validados presencialmente pelo professor ou estagiários.</p>
+            <p class="text-xs text-[#4C3F6B] mt-0.5">Carimbos validados presencialmente pelo coordenador ou Monitores Voluntários supervisionados.</p>
           </div>
           <span class="font-mono-num text-sm font-extrabold text-white bg-[#4C1D95] px-3 py-1.5 rounded-xl border-2 border-[#2E1065]">
             ${motor.validatedCount}/${motor.total}

@@ -9,9 +9,9 @@
 
 ## Pergunta e hipótese
 
-O projeto de conclusão de curso (IESB, 2026) investiga se um aplicativo web progressivo (PWA) desenhado a partir da **Teoria da Autodeterminação (TAD)** — sem ranking punitivo nem disputa de carga máxima — sustenta a aderência nos primeiros 90 dias de musculação para 24 adultos sedentários ou com histórico de evasão (18–40 anos).
+O projeto de conclusão de curso (PCC II — IESB, ciclo março–junho de 2027) busca **acompanhar e descrever a evolução** de 24 participantes adultos sem limite máximo de idade (inativos há ≥ 6 meses ou com histórico prévio de evasão) em um aplicativo web progressivo (PWA) desenhado a partir da **Teoria da Autodeterminação (TAD)** — sem ranking punitivo nem disputa de carga máxima — na **Academia Bluefit Ceilândia** (Contrapartida sem custo).
 
-**Hipótese falsificável:** operacionalizar autonomia (PSE 1–10 + Desafio do Treinador), competência (Domínio Motor em 5 padrões + Selo Base Segura), pertencimento (metas cooperativas de 2–3 treinos/semana + Carta de Recuperação mensal) e regulação identificada (Cartas Relâmpago nos descansos de 60–90s) em um PWA leve conectado a Google Sheets produzirá retenção ≥ 75% (≥ 18/24 concluintes) e frequência média ≥ 80% ao final de 12 semanas, superando a taxa histórica de evasão de 47%–63% nos primeiros 3 meses.
+**Objetivo e metas do programa:** operacionalizar autonomia (PSE 1–10 + Desafio do Treinador), competência (Domínio Motor em 5 padrões + Selo Base Segura), pertencimento (metas cooperativas em trios de 3 integrantes — 6 a 9 sessões/semana por trio — + Carta de Recuperação mensal) e regulação identificada (Cartas Relâmpago nos descansos de 60–90s em rodízio de 4 estações) em um PWA leve conectado a Google Sheets, visando acompanhar permanência ≥ 75% (≥ 18/24 concluintes), frequência média ≥ 80% (alerta < 7 sessões/mês), Selo Base Segura ≥ 85% dos concluintes e meta mínima de +10% em Sentar e Levantar em 30s ao final de 12 semanas (sem grupo controle).
 
 ## Concorrentes e alternativas
 
@@ -32,32 +32,32 @@ O projeto de conclusão de curso (IESB, 2026) investiga se um aplicativo web pro
    - **Deci & Ryan (2000); Ryan & Deci (2000); Teixeira et al. (2012):** revisão sistemática de 66 estudos em adultos confirmou que regulação identificada prediz adoção inicial e motivação intrínseca + competência sustentam aderência prolongada; recompensas puramente controladoras reduzem motivação intrínseca.
    - **Mazeas et al. (2022):** metanálise de 16 ECRs (n = 2.407) encontrou efeito positivo da gamificação sobre atividade física vs. controle inativo (g de Hedges = 0,58) e vs. intervenção equivalente sem jogo (g de Hedges = 0,23).
 3. **Prescrição clínica e de força:** **ACSM (2009)**, **Fleck & Kraemer (2017)**, **WHO (2020)** e **Brasil (2021)** recomendam fortalecimento muscular ≥ 2 dias/semana e progressão gradual (Fase 1: 2–3×12–15, PSE 5–6; Fase 2: 3×8–12, PSE 7–8; Fase 3: autonomia supervisionada).
-4. **Limitações reconhecidas:** a implantação de campo com os 24 participantes ocorrerá em 2026; portanto, os resultados reais de retenção e PACES são **inconclusivos antes da intervenção** e serão medidos pelo próprio relatório do app nas Semanas 1 e 12.
+4. **Limitações reconhecidas:** a implantação de campo com os 24 participantes ocorrerá de **março a junho de 2027** (preparação em março/2027; 12 semanas práticas de abril a junho de 2027), sem grupo controle; portanto, a finalidade é **acompanhar e descrever a evolução** registrada pelo próprio relatório do app nas Semanas 1 e 12.
 
 ## Viabilidade matemática e estatística
 
-- **Amostra do estudo:** `N = 24` participantes (2 turmas de 12; 3 equipes cooperativas de 4 por turma).
-- **Meta de retenção (12 semanas):** `p = 18 / 24 = 75,0%`. Com `n = 24`, o intervalo de confiança de **Wilson (95%)** para `18/24` é **[55,1%; 88,0%]** — demonstrando que, com amostra pequena, o limite inferior ainda supera ou empata com o melhor cenário de retenção complementar (37%–53% retidos na literatura citada), e não deve ser interpretado como precisão pontual sem margem.
-- **Orçamento e custo digital:**
-  - Custo de implementação/hospedagem digital (Cloudflare Pages + Google Sheets/Apps Script): **R$ 0,00** (planos gratuitos).
-  - Custo total do programa físico + apoio (16 semanas): **R$ 2.360,00** (RH R$ 400,00 + Materiais R$ 1.960,00), equivalente a **R$ 98,33 por beneficiário**.
-  - Benefício líquido do app próprio vs. plataforma paga estimada (~R$ 300/mês × 4 meses = R$ 1.200,00): **economia líquida de R$ 1.200,00** em desembolso direto no ciclo, mantendo soberania total sobre dados LGPD.
+- **Amostra do estudo:** `N = 24` participantes adultos sem limite máximo de idade (Turma 1: Seg/Qua/Sex 18h–18h50; Turma 2: Seg/Qua/Sex 19h–19h50; 4 equipes cooperativas em formato de trio de 3 integrantes por turma = 8 trios no total).
+- **Meta de permanência (12 semanas):** `p = 18 / 24 = 75,0%`. Com `n = 24`, o intervalo de confiança de **Wilson (95%)** para `18/24` é **[55,1%; 88,0%]** — demonstrando que, com amostra pequena, os resultados descrevem a evolução do grupo acompanhado sem inferência causal.
+- **Orçamento, contrapartida e custeio:**
+  - Espaço físico (Academia Bluefit Ceilândia) e hospedagem digital (Cloudflare Pages + Google Sheets/Apps Script): **Contrapartida (sem custo)**.
+  - Custeio direto do programa (16 semanas): **R$ 2.360,00**, provido integralmente por **recursos próprios do coordenador do projeto**, com gratuidade integral aos participantes (equivalente a R$ 98,33 por beneficiário).
+  - Economia líquida estimada do app próprio vs. plataforma paga (~R$ 300/mês × 4 meses = R$ 1.200,00): R$ 1.200,00 em desembolso direto no ciclo, mantendo soberania total sobre dados LGPD.
 - **Capacidade e concorrência (Google Apps Script):**
-  - Turma simultânea máxima = `12 alunos + 1 professor + 2 estagiários = 15 usuários`.
+  - Turma simultânea máxima = `12 alunos + 1 coordenador + 2 Monitores Voluntários = 15 usuários`.
   - Com escrita média de 1 gravação por série/sessão (~1,2s de execução em Apps Script) e `LockService.getScriptLock()` com timeout de **15.000 ms**, o pico de rajada de 6–8 gravações simultâneas é serializado dentro de < 10s, enquanto a **UI otimista + fila em `localStorage`** mantém a latência percebida no celular do aluno em **< 50 ms**.
 
 ## Proposta e alternativas ao pedido
 
-1. **Proposta adotada:** construir o PWA completo do TCC em HTML5 + Tailwind CSS + Vanilla ES Modules (`js/`), com Modo Mock realista de 24 alunos (4 perfis de destaque na Turma A para demonstração imediata em banca) e backend completo em `backend/Code.gs` pronto para conectar em uma Planilha Google em minutos.
-2. **Alternativa recusada (MVP reduzido):** omitir triagem clínica, IPAQ/PACES ou relatório final enfraqueceria a validação acadêmica do TCC (objetivos específicos 1 e 4).
-3. **Alinhamento LGPD & TAD:** confirmado com o autor do projeto em 2026-12-03 que colegas de equipe veem apenas meta coletiva, constância e selos — nunca PAR-Q, cargas absolutas, testes físicos ou alertas de evasão.
+1. **Proposta adotada:** construir o PWA completo do PCC II em HTML5 + Tailwind CSS + Vanilla ES Modules (`js/`), com simulações educacionais de 24 participantes em 8 trios (aviso explícito na tela de login) e backend retrocompatível em `backend/Code.gs` conectado ao Google Sheets.
+2. **Alternativa recusada (MVP reduzido):** omitir triagem clínica, contato de emergência, IPAQ/PACES ou relatório final enfraqueceria o acompanhamento do PCC II.
+3. **Alinhamento LGPD & TAD:** colegas de trio veem apenas meta coletiva, constância e selos — nunca PAR-Q, contato de emergência, cargas absolutas, testes físicos ou alertas de evasão.
 
 ## Decisão e experimento
 
-Decisões registradas via pergunta nativa ao cliente em **2026-12-03**:
-1. Autenticação por **Código curto/PIN individual (+ QR Code via URL)** para alunos e **PIN administrativo** para professor/estagiários, com seletor rápido no Modo Demo (`Q-001`).
-2. **Privacidade LGPD + TAD:** equipe enxerga apenas constância coletiva e selos; dados clínicos, cargas e alertas ficam privados (`Q-002`).
-3. **Escopo completo do TCC** entregue desde a v1 (`Q-003`).
-4. **Modo Mock pré-populado com 24 alunos** em 2 turmas e 6 equipes (`Q-004`).
+Decisões registradas com o autor do projeto:
+1. Autenticação por **Código curto/PIN individual (+ QR Code via URL)** para alunos e **PIN administrativo** para coordenador/Monitores Voluntários, com acesso rápido para avaliação educacional (`Q-001`).
+2. **Privacidade LGPD + TAD:** trio enxerga apenas constância coletiva e selos; dados clínicos, contato de emergência, cargas e alertas ficam privados (`Q-002`).
+3. **Escopo completo do PCC II** entregue com Protocolo de Segurança (Item 7.3) e SAMU 192 (`Q-003`).
+4. **Base simulada educacional com 24 participantes** em 2 turmas e 8 trios (`Q-004`).
 
-**Experimento de validação técnica (agora):** provas automatizadas com `node --test` + `onp-spec verify` + `onp-spec audit --ci` + smoke test HTTP servindo o PWA localmente. **Experimento de campo (TCC 2026):** comparação Semana 1 vs. Semana 12 registrada pelo módulo de Avaliação e Relatório do próprio app.
+**Validação técnica (agora):** provas automatizadas com `node --test` + smoke test HTTP servindo o PWA localmente. **Acompanhamento de campo (março–junho/2027):** comparação Semana 1 vs. Semana 12 registrada pelo módulo de Avaliação e Relatório do próprio app para acompanhar e descrever a evolução.

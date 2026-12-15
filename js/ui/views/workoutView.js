@@ -73,7 +73,7 @@ export function renderWorkoutView({
             </span>
             <h2 class="text-xl sm:text-2xl font-extrabold text-[#1E1038] mt-1.5">Sessão Supervisionada</h2>
             <p class="text-xs text-[#4C3F6B] mt-0.5 font-medium">
-              ${urlParams?.estacao ? `Estação QR: <strong class="uppercase text-[#4C1D95]">${escapeHtml(urlParams.estacao)}</strong> · ` : ''}Zona alvo PSE ${phase.pseMin}–${phase.pseMax}
+              ${urlParams?.estacao ? `Estação QR: <strong class="uppercase text-[#4C1D95]">${escapeHtml(urlParams.estacao)}</strong> · ` : ''}Rodízio em 4 estações (1 trio/estação) · Zona alvo PSE ${phase.pseMin}–${phase.pseMax}
             </p>
           </div>
           <button type="button" data-action="toggle-checkin"
@@ -93,8 +93,8 @@ export function renderWorkoutView({
                 ${icon('bolt', 'w-3.5 h-3.5')}
                 <span>Intervalo Ativo · Letramento</span>
               </span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-white mt-2">Descanso & Carta Relâmpago</h3>
-              <p class="text-xs text-[#EDE9FE] mt-0.5">Toque para iniciar e responda durante a pausa entre séries.</p>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white mt-2">Descanso em Trio & Carta Relâmpago</h3>
+              <p class="text-xs text-[#EDE9FE] mt-0.5">1 integrante do trio executa a série na estação enquanto os outros 2 cumprem 60–90s de intervalo ativo com Cartas Relâmpago.</p>
             </div>
 
             <!-- Anel circular SVG de contagem -->
@@ -141,7 +141,7 @@ export function renderWorkoutView({
       <div class="card-athletic p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-lg sm:text-xl font-extrabold text-[#1E1038]">${escapeHtml(prescription.title)}</h3>
-          <span class="font-mono-num text-xs font-extrabold bg-[#EDE9FE] text-[#4C1D95] px-2.5 py-1 rounded-lg">${prescription.exercises.length} estações</span>
+          <span class="font-mono-num text-xs font-extrabold bg-[#EDE9FE] text-[#4C1D95] px-2.5 py-1 rounded-lg">4 estações em rodízio · ${prescription.exercises.length} itens</span>
         </div>
 
         <div class="space-y-3.5">

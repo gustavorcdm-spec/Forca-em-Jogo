@@ -10,7 +10,8 @@
 var LOCK_TIMEOUT_MS = 15000;
 
 var SHEETS_SCHEMA = {
-  Alunos: ['id', 'code', 'pin', 'name', 'age', 'turma', 'teamId', 'currentWeek', 'consecutiveAbsences', 'screeningJson', 'motorMasteryJson', 'assessmentsJson', 'updatedAt'],
+  // Colunas 1..13 preservadas intactas; colunas 14..15 adicionadas apenas no final (retrocompatibilidade)
+  Alunos: ['id', 'code', 'pin', 'name', 'age', 'turma', 'teamId', 'currentWeek', 'consecutiveAbsences', 'screeningJson', 'motorMasteryJson', 'assessmentsJson', 'updatedAt', 'emergencyContactName', 'emergencyContactPhone'],
   Sessoes: ['id', 'studentId', 'date', 'week', 'pse', 'checkinMethod', 'exercisesJson', 'challengeCardsJson', 'notes', 'updatedAt'],
   CartasRelampago: ['id', 'studentId', 'cardId', 'correct', 'answeredAt'],
   Recuperacoes: ['id', 'studentId', 'yearMonth', 'week', 'completedAt', 'durationMinutes'],
@@ -19,6 +20,14 @@ var SHEETS_SCHEMA = {
   DesafiosTreinador: ['id', 'teamId', 'submittedBy', 'cardIdsJson', 'approved', 'approvedBy', 'submittedAt', 'approvedAt'],
   MutationsLog: ['mutationId', 'action', 'timestamp', 'processedAt'],
 };
+
+function normalizeTurmaCompat(value) {
+  var raw = String(value || '').trim().toUpperCase();
+  if (raw === '2' || raw === 'B' || raw === 'TURMA_B' || raw === 'TURMA B' || raw === 'TURMA_2' || raw === 'TURMA 2') {
+    return '2';
+  }
+  return '1';
+}
 
 function jsonResponse(payload) {
   return ContentService
@@ -40,6 +49,19 @@ function ensureSheet(ss, name) {
     }
   } else if (sheet.getLastRow() === 0 && headers && headers.length) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  } else if (headers && headers.length) {
+    // Anexa apenas novas colunas ao final do cabeçalho sem renomear nem reordenar as existentes
+    var existingHeaderRow = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+    var missingAdded = false;
+    for (var c = 0; c < headers.length; c++) {
+      if (!existingHeaderRow[c]) {
+        existingHeaderRow[c] = headers[c];
+        missingAdded = true;
+      }
+    }
+    if (missingAdded) {
+      sheet.getRange(1, 1, 1, headers.length).setValues([existingHeaderRow]);
+    }
   }
   return sheet;
 }
@@ -94,7 +116,7 @@ function readAllRows(sheet, headers) {
   for (var r = 0; r < matrix.length; r++) {
     var obj = {};
     for (var c = 0; c < headers.length; c++) {
-      obj[headers[c]] = matrix[r][c];
+      obj[headers[c]] = matrix[r][c] !== undefined ? matrix[r][c] : '';
     }
     items.push(obj);
   }
@@ -118,17 +140,21 @@ function doGet(e) {
     var ss = getSpreadsheet();
     var studentsRaw = readAllRows(ensureSheet(ss, 'Alunos'), SHEETS_SCHEMA.Alunos);
     var students = studentsRaw.map(function (row) {
+      var parsedScreening = safeJsonParse(row.screeningJson, {});
+      var ecFallback = parsedScreening && parsedScreening.emergencyContact ? parsedScreening.emergencyContact : {};
       return {
         id: row.id,
         code: row.code,
         pin: String(row.pin),
         name: row.name,
         age: Number(row.age || 0),
-        turma: row.turma,
+        turma: normalizeTurmaCompat(row.turma),
         teamId: row.teamId,
         currentWeek: Number(row.currentWeek || 1),
         consecutiveAbsences: Number(row.consecutiveAbsences || 0),
-        screening: safeJsonParse(row.screeningJson, {}),
+        emergencyContactName: String(row.emergencyContactName || ecFallback.name || ''),
+        emergencyContactPhone: String(row.emergencyContactPhone || ecFallback.phone || ''),
+        screening: parsedScreening,
         motorMastery: safeJsonParse(row.motorMasteryJson, {}),
         assessments: safeJsonParse(row.assessmentsJson, {}),
       };
@@ -207,11 +233,25 @@ function processMutation(ss, action, payload, nowIso) {
     var headers = SHEETS_SCHEMA.Alunos;
     var row = alunosSheet.getRange(rowIdx, 1, 1, headers.length).getValues()[0];
     var student = {};
-    for (var i = 0; i < headers.length; i++) student[headers[i]] = row[i];
+    for (var i = 0; i < headers.length; i++) student[headers[i]] = row[i] !== undefined ? row[i] : '';
 
     if (action === 'saveScreening') {
       var prevScr = safeJsonParse(student.screeningJson, {});
       for (var k in payload.screening) prevScr[k] = payload.screening[k];
+      if (payload.emergencyContactName !== undefined) {
+        student.emergencyContactName = String(payload.emergencyContactName || '');
+      } else if (prevScr.emergencyContact && prevScr.emergencyContact.name !== undefined) {
+        student.emergencyContactName = String(prevScr.emergencyContact.name || '');
+      }
+      if (payload.emergencyContactPhone !== undefined) {
+        student.emergencyContactPhone = String(payload.emergencyContactPhone || '');
+      } else if (prevScr.emergencyContact && prevScr.emergencyContact.phone !== undefined) {
+        student.emergencyContactPhone = String(prevScr.emergencyContact.phone || '');
+      }
+      prevScr.emergencyContact = {
+        name: String(student.emergencyContactName || ''),
+        phone: String(student.emergencyContactPhone || ''),
+      };
       student.screeningJson = JSON.stringify(prevScr);
     } else if (action === 'approveMedicalClearance') {
       var scr = safeJsonParse(student.screeningJson, {});
@@ -245,7 +285,7 @@ function processMutation(ss, action, payload, nowIso) {
       pin: String(payload.pin || '1025'),
       name: String(payload.name || ''),
       age: Number(payload.age || 25),
-      turma: String(payload.turma || 'A'),
+      turma: normalizeTurmaCompat(payload.turma || '1'),
       teamId: String(payload.teamId || 'EQ-A1'),
       currentWeek: Number(payload.currentWeek || 1),
       consecutiveAbsences: Number(payload.consecutiveAbsences || 0),
@@ -253,14 +293,25 @@ function processMutation(ss, action, payload, nowIso) {
       motorMasteryJson: JSON.stringify(payload.motorMastery || { agachar: false, dobradica_quadril: false, empurrar: false, puxar: false, core: false }),
       assessmentsJson: JSON.stringify(payload.assessments || {}),
       updatedAt: nowIso,
+      emergencyContactName: String(payload.emergencyContactName || ''),
+      emergencyContactPhone: String(payload.emergencyContactPhone || ''),
     };
     if (existingRowIdx > 1) {
       var prevRow = alunosSheet.getRange(existingRowIdx, 1, 1, headersAluno.length).getValues()[0];
       var prevObj = {};
-      for (var j = 0; j < headersAluno.length; j++) prevObj[headersAluno[j]] = prevRow[j];
+      for (var j = 0; j < headersAluno.length; j++) prevObj[headersAluno[j]] = prevRow[j] !== undefined ? prevRow[j] : '';
       alunoObj.screeningJson = prevObj.screeningJson || alunoObj.screeningJson;
       alunoObj.motorMasteryJson = prevObj.motorMasteryJson || alunoObj.motorMasteryJson;
       alunoObj.assessmentsJson = prevObj.assessmentsJson || alunoObj.assessmentsJson;
+      if (payload.emergencyContactName === undefined) {
+        alunoObj.emergencyContactName = String(prevObj.emergencyContactName || '');
+      }
+      if (payload.emergencyContactPhone === undefined) {
+        alunoObj.emergencyContactPhone = String(prevObj.emergencyContactPhone || '');
+      }
+      if (payload.turma === undefined && prevObj.turma) {
+        alunoObj.turma = prevObj.turma;
+      }
     }
     upsertRowById(alunosSheet, headersAluno, alunoObj);
     return;

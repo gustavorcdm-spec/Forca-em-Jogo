@@ -7,8 +7,8 @@ Este guia explica como conectar o aplicativo à sua planilha real do Google Shee
 1. Crie uma nova planilha no [Google Sheets](https://sheets.google.com) chamada **Força em Jogo — Base Oficial**.
 2. No menu superior da planilha, clique em **Extensões → Apps Script**.
 3. Apague o conteúdo inicial e cole todo o código de [`backend/Code.gs`](backend/Code.gs).
-4. Salve (`Ctrl + S`) e execute uma vez a função **`setupForcaEmJogoSheets`** pelo botão **Executar** (autorize as permissões solicitadas). Isso criará automaticamente as 8 abas com todos os cabeçalhos:
-   - `Alunos`, `Sessoes`, `CartasRelampago`, `Recuperacoes`, `Prescricoes`, `AlertasContato`, `DesafiosTreinador`, `MutationsLog`.
+4. Salve (`Ctrl + S`) e execute uma vez a função **`setupForcaEmJogoSheets`** pelo botão **Executar** (autorize as permissões solicitadas). Isso criará (ou atualizará de forma retrocompatível) as 8 abas com todos os cabeçalhos:
+   - `Alunos` (incluindo as 2 colunas finais `emergencyContactName` e `emergencyContactPhone`), `Sessoes`, `CartasRelampago`, `Recuperacoes`, `Prescricoes`, `AlertasContato`, `DesafiosTreinador`, `MutationsLog`.
 5. Clique em **Implantar → Nova implantação**:
    - Tipo: **App da Web**
    - Executar como: **Eu**
@@ -38,5 +38,5 @@ APPS_SCRIPT_URL: 'https://script.google.com/macros/s/SUA_URL_AQUI/exec',
 
 ## 4. Etiquetas QR Code na Academia
 
-1. Entre como Professor (`PIN 2026` padrão — altere em `js/config.js` antes de ir a campo) e acesse a aba **QR Estações**.
-2. Copie os links das 5 estações (`?checkin=1&estacao=agachar`, etc.) e gere os QR Codes para imprimir e plastificar junto aos baralhos físicos.
+1. Entre como Professor (`PIN 2026` padrão — altere em `js/config.js` se desejar antes de ir a campo) e acesse a aba **QR Codes**.
+2. Copie os links das 4 estações de rodízio em trio (`?checkin=1&estacao=agachar`, `dobradica_quadril`, `empurrar`, `puxar`) e gere os QR Codes para imprimir e plastificar na Academia Bluefit Ceilândia.

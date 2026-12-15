@@ -7,6 +7,33 @@ import {
   TRAINER_EXERCISE_CARDS,
 } from './constants.js';
 
+/** Normalizes legacy turma values (A, B, TURMA_A, TURMA_B, 1, 2) to '1' or '2'. */
+export function normalizeTurma(value) {
+  const raw = String(value ?? '').trim().toUpperCase();
+  if (raw === '2' || raw === 'B' || raw === 'TURMA_B' || raw === 'TURMA B' || raw === 'TURMA_2' || raw === 'TURMA 2') {
+    return '2';
+  }
+  return '1';
+}
+
+/** Formats any turma code (including legacy A/B) for UI display as 'Turma 1' or 'Turma 2'. */
+export function formatTurmaLabel(value) {
+  const normalized = normalizeTurma(value);
+  return APP_CONFIG.TURMAS?.[normalized]?.label || `Turma ${normalized}`;
+}
+
+/** Returns official schedule text for the normalized turma. */
+export function getTurmaSchedule(value) {
+  const normalized = normalizeTurma(value);
+  return APP_CONFIG.TURMAS?.[normalized]?.schedule || (normalized === '2' ? 'Seg/Qua/Sex · 19h–19h50' : 'Seg/Qua/Sex · 18h–18h50');
+}
+
+/** Sanitizes a telephone string for safe tel: href links. */
+export function formatTelHref(phone) {
+  const digits = String(phone || '').replace(/[^\d+]/g, '');
+  return digits ? `tel:${digits}` : '';
+}
+
 /** Authenticates a student by code + PIN or an instructor by administrative PIN. */
 export function authenticateUser(state, { role, code = '', pin = '', adminPin = APP_CONFIG.ADMIN_PIN } = {}) {
   const cleanPin = String(pin || '').trim();
@@ -19,7 +46,7 @@ export function authenticateUser(state, { role, code = '', pin = '', adminPin = 
       session: {
         role: 'teacher',
         userId: 'PROF-01',
-        name: 'Prof. Gustavo & Equipe',
+        name: 'Prof. Gustavo & Monitores Voluntários',
         loggedAt: new Date().toISOString(),
       },
     };
@@ -39,7 +66,7 @@ export function authenticateUser(state, { role, code = '', pin = '', adminPin = 
       userId: student.id,
       studentId: student.id,
       name: student.name,
-      turma: student.turma,
+      turma: normalizeTurma(student.turma),
       teamId: student.teamId,
       loggedAt: new Date().toISOString(),
     },
@@ -240,7 +267,8 @@ export function projectTeamCooperativeView(state, teamId) {
   const weekSessions = sessions.filter((s) => Number(s.week) === Number(currentWeek)).length;
   const weekRecoveries = recoveries.filter((r) => Number(r.week) === Number(currentWeek)).length;
   const weeklyActions = weekSessions + weekRecoveries;
-  const weeklyGoal = members.length * 2; // mínimo de 2 sessões/semana por integrante
+  const weeklyGoal = members.length * 2; // mínimo de 2 sessões/semana por integrante (6 no trio)
+  const weeklyGoalMax = members.length * 3; // referência de 3 sessões/semana por integrante (9 no trio)
 
   const currentMonth = (state?.currentYearMonth || currentYearMonth());
   const monthlyActions =
@@ -253,16 +281,18 @@ export function projectTeamCooperativeView(state, teamId) {
   return {
     teamId: team.id,
     teamName: team.name,
-    turma: team.turma,
+    turma: normalizeTurma(team.turma),
+    turmaLabel: formatTurmaLabel(team.turma),
     memberCount: members.length,
     weeklyActions,
     weeklyGoal,
+    weeklyGoalMax,
     weeklyProgressPct: weeklyGoal > 0 ? Math.min(100, Math.round((weeklyActions / weeklyGoal) * 100)) : 0,
     monthlyActions,
     monthlyGoal,
     monthlyProgressPct: monthlyGoal > 0 ? Math.min(100, Math.round((monthlyActions / monthlyGoal) * 100)) : 0,
     baseSeguraCount,
-    // Apenas nomes curtos e status cooperativo de selo (sem cargas, sem PAR-Q, sem testes, sem ranking)
+    // Apenas nomes curtos e status cooperativo de selo (sem cargas, sem PAR-Q, sem contato de emergência, sem testes, sem ranking)
     members: members.map((m) => ({
       id: m.id,
       firstName: m.name.split(' ')[0],
@@ -312,9 +342,9 @@ export function validateTrainerChallengeDeck(selectedCardIds = []) {
   };
 }
 
-/** Detects dropout risk from >= 2 consecutive absences or recurrent PSE >= 9 (AC-016). */
-export function detectDropoutRisk(student, sessions = []) {
-  if (!student) return { atRisk: false, reasons: [] };
+/** Detects dropout risk from >= 2 consecutive absences, monthly frequency < 7, or recurrent PSE >= 9 (AC-016). */
+export function detectDropoutRisk(student, sessions = [], recoveries = [], yearMonth = null) {
+  if (!student) return { atRisk: false, reasons: [], severity: 'baixa' };
   const reasons = [];
   const consecutiveAbsences = Number(student.consecutiveAbsences || 0);
   if (consecutiveAbsences >= APP_CONFIG.DROPOUT_CONSECUTIVE_ABSENCES) {
@@ -332,6 +362,19 @@ export function detectDropoutRisk(student, sessions = []) {
     reasons.push(`Esforço excessivo relatado (PSE ${recentHighPse[0].pse})`);
   }
 
+  const targetMonth = yearMonth || (studentSessions[0]?.date ? String(studentSessions[0].date).slice(0, 7) : null);
+  const access = canAccessWorkout(student);
+  if (targetMonth && access.allowed && Number(student.currentWeek || 1) >= 4) {
+    const monthSessions = studentSessions.filter((s) => String(s.date || '').startsWith(targetMonth)).length;
+    const monthRecoveries = (recoveries || []).filter(
+      (r) => r.studentId === student.id && r.yearMonth === targetMonth
+    ).length;
+    const monthTotal = monthSessions + monthRecoveries;
+    if (monthTotal < APP_CONFIG.CRITICAL_ATTENDANCE_FLOOR) {
+      reasons.push(`Frequência mensal abaixo do limiar (${monthTotal} < ${APP_CONFIG.CRITICAL_ATTENDANCE_FLOOR} sessões/mês)`);
+    }
+  }
+
   return {
     atRisk: reasons.length > 0,
     reasons,
@@ -339,7 +382,7 @@ export function detectDropoutRisk(student, sessions = []) {
   };
 }
 
-/** Consolidates all Week 12 TCC outcome metrics for a student's individual report (AC-018). */
+/** Consolidates all Week 12 PCC II outcome metrics for a student's individual report (AC-018). */
 export function buildIndividualEvolutionReport(state, studentId) {
   const student = (state?.students || []).find((s) => s.id === studentId);
   if (!student) return null;
@@ -373,14 +416,23 @@ export function buildIndividualEvolutionReport(state, studentId) {
     student.assessments?.physicalInitial,
     student.assessments?.physicalFinal
   );
+  const sitStandMetric = physicalEvolution.find((m) => m.key === 'sitStand30s') || null;
+  const sitStandTargetPct = APP_CONFIG.SIT_STAND_IMPROVEMENT_TARGET_PERCENT || 10;
+  const meetsSitStandTarget =
+    sitStandMetric?.percentChange !== null && sitStandMetric?.percentChange !== undefined
+      ? sitStandMetric.percentChange >= sitStandTargetPct
+      : null;
 
   const motor = motorMasteryProgress(student.motorMastery);
+  const normalizedTurma = normalizeTurma(student.turma);
 
   return {
     studentId: student.id,
     studentCode: student.code,
     studentName: student.name,
-    turma: student.turma,
+    turma: normalizedTurma,
+    turmaLabel: formatTurmaLabel(normalizedTurma),
+    turmaSchedule: getTurmaSchedule(normalizedTurma),
     teamId: student.teamId,
     attendedCount,
     recoveryCount: recoveries.length,
@@ -400,6 +452,8 @@ export function buildIndividualEvolutionReport(state, studentId) {
         ? pacesFinal.total - pacesInitial.total
         : null,
     physicalEvolution,
+    sitStandTargetPct,
+    meetsSitStandTarget,
   };
 }
 

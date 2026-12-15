@@ -17,9 +17,12 @@ import {
   detectDropoutRisk,
   evaluateParq,
   evaluatePseZone,
+  formatTurmaLabel,
   getPhaseForWeek,
+  getTurmaSchedule,
   hasBaseSeguraSeal,
   motorMasteryProgress,
+  normalizeTurma,
   projectTeamCooperativeView,
   upsertById,
   validateTrainerChallengeDeck,
@@ -40,13 +43,15 @@ function createMemoryStorage() {
 }
 
 test('@spec:AC-001 autentica aluno por código/PIN e professor por PIN administrativo', () => {
-  const state = createInitialMockState('2026-08');
+  const state = createInitialMockState('2027-04');
   assert.equal(state.students.length, 24);
-  assert.equal(state.teams.length, 6);
+  assert.equal(state.teams.length, 8);
+  assert.ok(state.students.some((s) => s.age > 40), 'Deve aceitar público adulto sem limite de 40 anos');
 
   const okStudent = authenticateUser(state, { role: 'student', code: 'aln-01', pin: '1001' });
   assert.equal(okStudent.ok, true);
   assert.equal(okStudent.session.studentId, 'ALN-01');
+  assert.equal(okStudent.session.turma, '1');
 
   const badStudent = authenticateUser(state, { role: 'student', code: 'ALN-01', pin: '9999' });
   assert.equal(badStudent.ok, false);
@@ -57,6 +62,16 @@ test('@spec:AC-001 autentica aluno por código/PIN e professor por PIN administr
 
   const badTeacher = authenticateUser(state, { role: 'teacher', pin: '0000' });
   assert.equal(badTeacher.ok, false);
+
+  // Retrocompatibilidade de valores antigos de turma
+  assert.equal(normalizeTurma('A'), '1');
+  assert.equal(normalizeTurma('TURMA_A'), '1');
+  assert.equal(normalizeTurma('B'), '2');
+  assert.equal(normalizeTurma('TURMA_B'), '2');
+  assert.equal(formatTurmaLabel('TURMA_A'), 'Turma 1');
+  assert.equal(formatTurmaLabel('B'), 'Turma 2');
+  assert.equal(getTurmaSchedule('A'), 'Seg/Qua/Sex · 18h–18h50');
+  assert.equal(getTurmaSchedule('TURMA_B'), 'Seg/Qua/Sex · 19h–19h50');
 });
 
 test('@spec:AC-002 reconhece parâmetros de QR Code na URL', () => {
@@ -68,7 +83,7 @@ test('@spec:AC-002 reconhece parâmetros de QR Code na URL', () => {
 });
 
 test('@spec:AC-003 @principle:P-007 bloqueia treino quando PAR-Q tem resposta positiva sem liberação médica', () => {
-  const state = createInitialMockState('2026-08');
+  const state = createInitialMockState('2027-04');
   const blockedStudent = state.students.find((s) => s.id === 'ALN-04');
   const parq = evaluateParq(blockedStudent.screening.parqAnswers);
   assert.equal(parq.hasPositive, true);
@@ -137,7 +152,7 @@ test('@spec:AC-008 registra sessão otimista e avalia zona de PSE da fase', asyn
   const before = engine.getSnapshot().state.sessions.length;
   await engine.mutate('saveSession', {
     studentId: 'ALN-02',
-    date: '2026-08-18',
+    date: '2027-04-18',
     week: 6,
     pse: 7,
     checkinMethod: 'app',
@@ -157,7 +172,7 @@ test('@spec:AC-009 contabiliza acerto de Carta Relâmpago educativa nos interval
     studentId: 'ALN-02',
     cardId: card.id,
     correct: card.answer === 'mito',
-    answeredAt: '2026-08-18T14:20:00Z',
+    answeredAt: '2027-04-18T18:20:00Z',
   });
   const responses = engine.getSnapshot().state.lightningResponses.filter((r) => r.studentId === 'ALN-02');
   assert.ok(responses.some((r) => r.cardId === card.id));
@@ -171,7 +186,7 @@ test('@spec:AC-010 registra check-in presencial via QR ou app na assiduidade', a
   await engine.mutate('saveSession', {
     id: 'SES-QR-TEST',
     studentId: 'ALN-02',
-    date: '2026-08-19',
+    date: '2027-04-19',
     week: 6,
     pse: 7,
     checkinMethod: 'qr',
@@ -198,19 +213,23 @@ test('@spec:AC-011 libera Selo Base Segura ao validar os 5 padrões motores fund
   assert.equal(hasBaseSeguraSeal(lucas.motorMastery), true);
 });
 
-test('@spec:AC-012 @principle:P-005 @principle:P-006 projeta visão cooperativa da equipe sem ranking de carga nem vazamento LGPD', () => {
-  const state = createInitialMockState('2026-08');
+test('@spec:AC-012 @principle:P-005 @principle:P-006 projeta visão cooperativa do trio sem ranking de carga nem vazamento LGPD', () => {
+  const state = createInitialMockState('2027-04');
   const teamView = projectTeamCooperativeView(state, 'EQ-A1');
   const serialized = JSON.stringify(teamView);
 
-  assert.equal(teamView.memberCount, 4);
+  assert.equal(teamView.memberCount, 3);
+  assert.equal(teamView.weeklyGoal, 6);
+  assert.equal(teamView.weeklyGoalMax, 9);
   assert.ok(teamView.monthlyGoal > 0);
   assert.equal('parqAnswers' in teamView.members[0], false);
   assert.equal('assessments' in teamView.members[0], false);
   assert.equal('load' in teamView.members[0], false);
+  assert.equal('emergencyContactPhone' in teamView.members[0], false);
   assert.equal(serialized.includes('parq_5'), false);
   assert.equal(serialized.includes('Desconforto'), false);
   assert.equal(serialized.includes('1001'), false);
+  assert.equal(serialized.includes('99000-0101'), false);
 });
 
 test('@spec:AC-013 limita Carta de Recuperação a 1 uso por mês e compensa falta', async () => {
@@ -218,12 +237,12 @@ test('@spec:AC-013 limita Carta de Recuperação a 1 uso por mês e compensa fal
     config: { ...APP_CONFIG, MOCK_MODE: true },
     storage: createMemoryStorage(),
   });
-  assert.equal(canUseRecoveryCard(engine.getSnapshot().state.recoveries, 'ALN-02', '2026-08').allowed, true);
-  await engine.mutate('useRecoveryCard', { studentId: 'ALN-02', yearMonth: '2026-08', week: 6 });
+  assert.equal(canUseRecoveryCard(engine.getSnapshot().state.recoveries, 'ALN-02', '2027-04').allowed, true);
+  await engine.mutate('useRecoveryCard', { studentId: 'ALN-02', yearMonth: '2027-04', week: 6 });
 
-  const secondCheck = canUseRecoveryCard(engine.getSnapshot().state.recoveries, 'ALN-02', '2026-08');
+  const secondCheck = canUseRecoveryCard(engine.getSnapshot().state.recoveries, 'ALN-02', '2027-04');
   assert.equal(secondCheck.allowed, false);
-  await assert.rejects(() => engine.mutate('useRecoveryCard', { studentId: 'ALN-02', yearMonth: '2026-08', week: 6 }));
+  await assert.rejects(() => engine.mutate('useRecoveryCard', { studentId: 'ALN-02', yearMonth: '2027-04', week: 6 }));
 });
 
 test('@spec:AC-014 aplica prescrição e zona de PSE conforme Fases 1, 2 e 3', () => {
@@ -242,14 +261,15 @@ test('@spec:AC-015 valida equilíbrio motor do Desafio do Treinador na Fase 3', 
   assert.equal(balanced.valid, true);
 });
 
-test('@spec:AC-016 detecta risco de evasão por 2 faltas seguidas ou PSE excessiva', () => {
-  const state = createInitialMockState('2026-08');
+test('@spec:AC-016 detecta risco de evasão por 2 faltas seguidas, frequência < 7/mês ou PSE excessiva', () => {
+  const state = createInitialMockState('2027-04');
   const camila = state.students.find((s) => s.id === 'ALN-03');
-  const risk = detectDropoutRisk(camila, state.sessions);
+  const risk = detectDropoutRisk(camila, state.sessions, state.recoveries, '2027-04');
   assert.equal(risk.atRisk, true);
   assert.equal(risk.severity, 'alta');
   assert.ok(risk.reasons.some((r) => r.includes('faltas consecutivas')));
   assert.ok(risk.reasons.some((r) => r.includes('PSE 9')));
+  assert.ok(risk.reasons.some((r) => r.includes('< 7 sessões/mês')));
 });
 
 test('@spec:AC-017 @principle:P-004 permite registro manual sem celular e edição de prescrição por ID mesmo fora de ordem', async () => {
@@ -268,7 +288,7 @@ test('@spec:AC-017 @principle:P-004 permite registro manual sem celular e ediç�
   await engine.mutate('saveSession', {
     id: 'SES-MANUAL-01',
     studentId: 'ALN-02',
-    date: '2026-08-20',
+    date: '2027-04-20',
     week: 6,
     pse: 6,
     checkinMethod: 'manual-docente',
@@ -294,17 +314,23 @@ test('@spec:AC-017 @principle:P-004 permite registro manual sem celular e ediç�
     name: 'Lucas Mendes Atualizado',
     currentWeek: 7,
     consecutiveAbsences: 0,
+    emergencyContactName: 'Marcos Costa',
+    emergencyContactPhone: '(61) 99999-1234',
   });
   const updatedStudent = engine.getSnapshot().state.students.find((s) => s.id === 'ALN-02');
   assert.equal(updatedStudent.name, 'Lucas Mendes Atualizado');
   assert.equal(updatedStudent.currentWeek, 7);
   assert.equal(updatedStudent.screening.tcleAccepted, true);
+  assert.equal(updatedStudent.emergencyContactPhone, '(61) 99999-1234');
 });
 
-test('@spec:AC-018 gera Relatório Individual de Evolução consolidado da Semana 12', () => {
-  const state = createInitialMockState('2026-08');
+test('@spec:AC-018 gera Relatório Individual de Evolução consolidado da Semana 12 com meta +10% em Sentar/Levantar', () => {
+  const state = createInitialMockState('2027-04');
   const report = buildIndividualEvolutionReport(state, 'ALN-01');
   assert.equal(report.motor.hasSeloBaseSegura, true);
+  assert.equal(report.turmaLabel, 'Turma 1');
+  assert.equal(report.sitStandTargetPct, 10);
+  assert.equal(report.meetsSitStandTarget, true);
   assert.equal(report.ipaqInitial.classification, 'Insuficientemente Ativo');
   assert.equal(report.ipaqFinal.classification, 'Fisicamente Ativo');
   assert.ok(report.pacesDelta > 0);
@@ -329,7 +355,7 @@ test('@spec:AC-019 mantém fila otimista offline em localStorage e limpa apenas 
   await engine.mutate('saveSession', {
     id: 'SES-OFFLINE-1',
     studentId: 'ALN-02',
-    date: '2026-08-21',
+    date: '2027-04-21',
     week: 6,
     pse: 7,
   });
@@ -464,7 +490,7 @@ test('@spec:AC-020 @principle:P-004 executa backend Code.gs com LockService (>=1
   assert.equal(dup.duplicate, true);
   assert.equal(prescSheet._rows.find((r) => r[0] === 'PRESC-A')[2], 'Atualizado por ID');
 
-  // Cadastro e atualização de aluno por ID em Code.gs preservando JSON clínico
+  // Cadastro e atualização de aluno por ID em Code.gs preservando JSON clínico e colunas finais de emergência
   sandbox.doPost({
     postData: {
       contents: JSON.stringify({
@@ -474,11 +500,13 @@ test('@spec:AC-020 @principle:P-004 executa backend Code.gs com LockService (>=1
           id: 'ALN-99',
           code: 'ALN-99',
           name: 'Aluno Teste VM',
-          age: 28,
-          turma: 'B',
+          age: 55,
+          turma: 'TURMA_B',
           teamId: 'EQ-B1',
           pin: '1099',
           currentWeek: 3,
+          emergencyContactName: 'Maria Teste',
+          emergencyContactPhone: '(61) 99111-2222',
           screening: { tcleAccepted: true, parqAnswers: {} },
         },
       }),
@@ -496,8 +524,23 @@ test('@spec:AC-020 @principle:P-004 executa backend Code.gs com LockService (>=1
   const alunosSheet = sheets.get('Alunos');
   const alunoRow = alunosSheet._rows.find((r) => r[0] === 'ALN-99');
   assert.equal(alunoRow[3], 'Aluno Teste Editado');
+  assert.equal(alunoRow[5], '2'); // TURMA_B normalizada retrocompatível para '2'
   assert.equal(alunoRow[7], 4);
   assert.equal(JSON.parse(alunoRow[9]).tcleAccepted, true);
+  assert.equal(alunoRow[13], 'Maria Teste');
+  assert.equal(alunoRow[14], '(61) 99111-2222');
+
+  // Simular registro legado de 13 colunas sem contato de emergência e confirmar fallback seguro no bootstrap
+  alunosSheet._rows.push([
+    'ALN-LEGADO', 'ALN-LEGADO', '1098', 'Participante Legado', 46, 'A', 'EQ-A1', 5, 0,
+    JSON.stringify({ tcleAccepted: true }), JSON.stringify({}), JSON.stringify({}), '2027-04-01T00:00:00Z',
+  ]);
+  const bootRaw = sandbox.doGet({ parameter: { action: 'bootstrap' } });
+  const boot = JSON.parse(bootRaw);
+  const legacyLoaded = boot.data.students.find((s) => s.id === 'ALN-LEGADO');
+  assert.equal(legacyLoaded.turma, '1');
+  assert.equal(legacyLoaded.emergencyContactName, '');
+  assert.equal(legacyLoaded.emergencyContactPhone, '');
 
   assert.ok(lockCalls.some((c) => c.op === 'waitLock' && c.ms >= 15000));
   assert.equal(lockCalls.filter((c) => c.op === 'releaseLock').length, 6);

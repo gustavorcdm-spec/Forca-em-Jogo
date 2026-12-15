@@ -9,7 +9,7 @@
 
 ## Contexto
 
-O aplicativo web progressivo (PWA) *Força em Jogo* operacionaliza em sala de musculação e em casa a intervenção de 12 semanas contra evasão e sedentarismo para 24 participantes (2 turmas de 12, 6 equipes de 4) e equipe docente, respeitando a Teoria da Autodeterminação, LGPD e persistência em tempo real via Google Sheets.
+O aplicativo web progressivo (PWA) *Força em Jogo* operacionaliza na **Academia Bluefit Ceilândia** (Contrapartida sem custo, ciclo **março a junho de 2027**) e em casa a intervenção de 12 semanas para **acompanhar e descrever a evolução** de 24 participantes adultos sem limite máximo de idade (Turma 1: Seg/Qua/Sex 18h–18h50; Turma 2: Seg/Qua/Sex 19h–19h50; 4 equipes em trios de 3 integrantes por turma em rodízio de 4 estações) acompanhados pelo coordenador e 2 Monitores Voluntários, respeitando a Teoria da Autodeterminação, LGPD, Plano de Segurança (Item 7.3) e persistência retrocompatível via Google Sheets.
 
 ## Histórias
 
@@ -20,7 +20,7 @@ Como participante ou profissional de Educação Física, quero entrar no aplicat
 #### AC-001 — Autenticação de aluno e professor por código e PIN
 
 - **Dado** um estado com alunos cadastrados (código `ALN-01`..`ALN-24` e PIN individual) e um PIN administrativo configurado
-- **Quando** o usuário informa credenciais válidas de aluno ou o PIN do professor/estagiário
+- **Quando** o usuário informa credenciais válidas de aluno ou o PIN do coordenador/Monitor Voluntário
 - **Então** o sistema inicia a sessão com o perfil correspondente e exibe erro amigável caso o código ou PIN sejam inválidos
 
 #### AC-002 — Reconhecimento de parâmetros de QR Code na URL
@@ -31,7 +31,7 @@ Como participante ou profissional de Educação Física, quero entrar no aplicat
 
 ### US-002 — Triagem obrigatória com bloqueio preventivo no PAR-Q
 
-Como participante iniciante, quero assinar o TCLE e preencher anamnese e PAR-Q no aplicativo com segurança clínica garantida, para praticar musculação apenas quando estiver apto ou liberado por médico.
+Como participante iniciante, quero assinar o TCLE, informar meu contato de emergência e preencher anamnese e PAR-Q no aplicativo com segurança clínica garantida, para praticar musculação apenas quando estiver apto ou liberado por médico.
 
 #### AC-003 — Bloqueio de treino quando PAR-Q possui resposta positiva
 
@@ -65,7 +65,7 @@ Como participante e pesquisador do TCC, quero registrar IPAQ versão curta, esca
 
 - **Dado** os resultados iniciais e finais de Sentar e Levantar em 30s, Flexão adaptada e Prancha isométrica
 - **Quando** o comparativo físico é gerado
-- **Então** o sistema calcula os ganhos absolutos e percentuais de cada teste sem expor os dados a outros alunos
+- **Então** o sistema calcula os ganhos absolutos e percentuais de cada teste (destacando a meta mínima de +10% em Sentar e Levantar em 30s) sem expor os dados a outros alunos
 
 ### US-004 — Sessão de treino, controle pela PSE e Intervalo Ativo com Cartas Relâmpago
 
@@ -101,13 +101,13 @@ Como aluno e professor, quero acompanhar o progresso nos cinco padrões fundamen
 
 ### US-006 — Constância cooperativa, privacidade LGPD e Carta de Recuperação
 
-Como integrante de uma equipe de quatro pessoas, quero acompanhar nossa constância coletiva e usar minha Carta de Recuperação mensal quando tiver um imprevisto, sem comparações por carga máxima ou exposição dos meus dados clínicos.
+Como integrante de um trio cooperativo (3 pessoas em rodízio de 4 estações), quero acompanhar nossa constância coletiva e usar minha Carta de Recuperação mensal quando tiver um imprevisto, sem comparações por carga máxima ou exposição dos meus dados clínicos ou contato de emergência.
 
 #### AC-012 — Visão cooperativa de equipe sem ranking punitivo nem vazamento LGPD
 
-- **Dado** uma equipe de 4 alunos com registros individuais de PAR-Q, cargas absolutas, testes físicos e alertas de evasão
+- **Dado** um trio de 3 participantes com registros individuais de PAR-Q, contato de emergência, cargas absolutas, testes físicos e alertas de evasão
 - **Quando** a visão cooperativa da equipe é gerada para um aluno
-- **Então** são exibidos apenas constância semanal/mensal coletiva, progresso da meta cooperativa (8–12 sessões/mês) e quantidade de selos, sem qualquer dado clínico, carga individual, alerta ou ranking por peso
+- **Então** são exibidos apenas constância semanal/mensal coletiva (meta semanal do trio: 6–9 sessões/semana; meta individual > 7 sessões/mês) e quantidade de selos, sem qualquer dado clínico, contato de emergência, carga individual, alerta ou ranking por peso
 
 #### AC-013 — Carta de Recuperação limitada a uma utilização por mês
 
@@ -131,15 +131,15 @@ Como aluno avançando pelas 12 semanas, quero desbloquear as Cartas de Desafio T
 - **Quando** o deck selecionado é validado antes do envio ao professor
 - **Então** o sistema aprova apenas combinações que contemplem os padrões fundamentais equilibrados (membros inferiores, empurrar, puxar e core) e registra o envio para validação presencial
 
-### US-008 — Painel do Professor para retenção e operação em sala
+### US-008 — Painel do Coordenador e Monitores Voluntários para retenção, segurança e operação em sala
 
-Como profissional de Educação Física coordenador ou estagiário, quero identificar riscos de evasão, registrar treinos para alunos sem celular e editar prescrições sem sobrescrever registros, para manter a turma segura e engajada.
+Como coordenador de Educação Física ou Monitor Voluntário supervisionado, quero identificar riscos de evasão, acionar rapidamente o Protocolo de Segurança (SAMU 192 e contato de emergência), registrar treinos para alunos sem celular e editar prescrições sem sobrescrever registros, para manter a turma segura e engajada.
 
 #### AC-016 — Detecção automática de Alerta de Risco de Evasão
 
-- **Dado** o histórico de faltas e relatos de PSE de um aluno
-- **Quando** o aluno acumula 2 ou mais faltas consecutivas ou relata esforço excessivo recorrente (PSE ≥ 9)
-- **Então** o painel do professor destaca o alerta de risco de evasão com motivo explícito e permite registrar contato preventivo de acolhimento
+- **Dado** o histórico de frequência mensal, faltas e relatos de PSE de um aluno
+- **Quando** o aluno apresenta frequência < 7 sessões/mês, acumula 2 ou mais faltas consecutivas ou relata esforço excessivo recorrente (PSE ≥ 9)
+- **Então** o painel destaca o alerta no Radar de Evasão com motivo explícito, exibe o contato de emergência clicável e permite registrar contato preventivo de acolhimento
 
 #### AC-017 — Registro presencial sem celular e edição de prescrição por ID
 
@@ -183,15 +183,15 @@ Como usuário em sala de musculação com Wi-Fi instável e gravações simultâ
 
 | ID | Suposição | Status | Resolução |
 |---|---|---|---|
-| ASM-001 | As estações da academia parceira aceitam etiquetas QR com URLs do Cloudflare Pages contendo query strings (`?checkin=1&estacao=...`) | confirmada | Suportado nativamente por hospedagem estática no Cloudflare Pages e tratado por `parseUrlParams()` em `js/ui/utils.js`. |
-| ASM-002 | Os dados de exemplo para demonstração na banca do TCC podem representar 24 alunos fictícios cobrindo as 2 turmas e 6 equipes do projeto | confirmada | Validada pelo cliente em `Q-004` via `ask_question` em 2026-12-03. |
+| ASM-001 | As 4 estações da Academia Bluefit Ceilândia aceitam etiquetas QR com URLs do Cloudflare Pages contendo query strings (`?checkin=1&estacao=...`) | confirmada | Suportado nativamente por hospedagem estática no Cloudflare Pages e tratado por `parseUrlParams()` em `js/ui/utils.js`. |
+| ASM-002 | Os dados de exemplo para avaliação educacional representam 24 participantes simulados cobrindo as 2 turmas e 8 trios do projeto | confirmada | Validada pelo cliente com aviso explícito de simulação educacional na tela de login. |
 | ASM-003 | O envio de requisições POST ao Google Apps Script utiliza `Content-Type: text/plain;charset=utf-8` com JSON no corpo para evitar preflight CORS | confirmada | Padrão consolidado no [ADR](adr.md) e implementado em `js/data/syncEngine.js` e `backend/Code.gs`. |
 
 ## Perguntas em aberto
 
 | ID | Pergunta | Status | Resposta |
 |---|---|---|---|
-| Q-001 | Como prefere que funcione o acesso (login) dos alunos e do professor/estagiários no aplicativo? | respondida | Código curto/PIN individual (e QR Code) para alunos + PIN administrativo para professor/estagiários, com seletor rápido no Modo Demo (2026-12-03). |
-| Q-002 | O que cada aluno pode ver sobre os colegas da sua equipe (LGPD + TAD)? | respondida | Equipe vê apenas meta coletiva, constância e selos conquistados; PAR-Q, anamnese, cargas, testes físicos e alertas ficam 100% privados (só aluno e professor) (2026-12-03). |
-| Q-003 | Qual escopo você deseja construir nesta entrega completa? | respondida | App completo do TCC (Triagem PAR-Q/TCLE + IPAQ/PACES/Avaliação Física + Treino/PSE/Cronômetro/Cartas + Fases 1-3 + Painel do Professor + Relatório Final + backend/Code.gs) (2026-12-03). |
-| Q-004 | Deseja que o Modo Mock local já venha pré-populado para demonstração na banca do TCC? | respondida | Sim, incluir dados realistas das 2 turmas (24 alunos, 6 equipes, alertas de evasão, PAR-Q pendente e evolução Sem 1-12) no Modo Mock para demonstração imediata e testes (2026-12-03). |
+| Q-001 | Como prefere que funcione o acesso (login) dos alunos e do coordenador/Monitores Voluntários no aplicativo? | respondida | Código curto/PIN individual (e QR Code) para alunos + PIN administrativo para coordenador/Monitores Voluntários, com quadros de acesso rápido para avaliação educacional. |
+| Q-002 | O que cada aluno pode ver sobre os colegas do seu trio (LGPD + TAD)? | respondida | Trio vê apenas meta coletiva, constância e selos conquistados; PAR-Q, contato de emergência, anamnese, cargas, testes físicos e alertas ficam 100% privados (só aluno e equipe técnica). |
+| Q-003 | Qual escopo você deseja construir nesta entrega completa? | respondida | App completo do PCC II (Triagem PAR-Q/TCLE/Emergência + IPAQ/PACES/Avaliação Física + Treino 4 estações/PSE/Cronômetro/Cartas + Fases 1-3 + Painel Docente com Protocolo de Segurança + Relatório Final + backend/Code.gs). |
+| Q-004 | Deseja que a base local já venha pré-populada com simulações educacionais para avaliação? | respondida | Sim, incluir simulações educacionais das 2 turmas (24 participantes, 8 trios, radar de evasão, PAR-Q pendente e evolução Sem 1-12) com aviso explícito na tela de login. |

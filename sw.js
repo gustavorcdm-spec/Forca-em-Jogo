@@ -1,4 +1,4 @@
-const CACHE_NAME = 'forca-em-jogo-v6';
+const CACHE_NAME = 'forca-em-jogo-v7';
 
 const APP_SHELL = [
   './',

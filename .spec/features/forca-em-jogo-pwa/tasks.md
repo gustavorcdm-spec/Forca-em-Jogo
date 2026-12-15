@@ -28,7 +28,7 @@
 
 - Refs: US-001, US-008, US-010, AC-001, AC-017, AC-019
 - Arquivos: js/data/storage.js, js/data/mockData.js, js/data/syncEngine.js
-- Notas: Inclui 2 turmas de 12 alunos (6 equipes cooperativas de 4), personas de demonstração (concluinte Sem 12, em andamento Fase 2, alerta de evasão e PAR-Q positivo bloqueado), fila offline em `localStorage` e envio `text/plain` para Apps Script.
+- Notas: Inclui 2 turmas de 12 participantes (8 equipes cooperativas em trios de 3 integrantes), personas simuladas educacionais (concluinte Sem 12, em andamento Fase 2, radar de evasão e PAR-Q positivo bloqueado), contato de emergência, retrocompatibilidade de turmas, fila offline em `localStorage` e envio `text/plain` para Apps Script.
 
 ## T-005 — Utilitários de interface, parse de QR Code e proteção XSS [concluida]
 
@@ -48,11 +48,11 @@
 - Arquivos: js/ui/views/workoutView.js
 - Notas: Suporta check-in rápido, steppers de carga/reps sem perda de foco, seletor PSE 1–10 com badge de zona, descanso ativo com Carta Relâmpago e construtor equilibrado da Fase 3.
 
-## T-008 — Painel do Professor/Estagiários e Relatório Individual (Semana 12) [concluida]
+## T-008 — Painel do Coordenador/Monitores Voluntários e Relatório Individual (Semana 12) [concluida]
 
 - Refs: US-002, US-003, US-005, US-007, US-008, US-009, AC-004, AC-007, AC-011, AC-015, AC-016, AC-017, AC-018
 - Arquivos: js/ui/views/teacherView.js, js/ui/views/reportView.js
-- Notas: Painel docente com métricas de reconciliação (75% retenção, 80% frequência, 85% Selo Base Segura), fila de alertas de evasão, liberação médica PAR-Q, validação dos 5 padrões, bateria física Sem 1/12, registro sem celular, edição por ID, links QR Code e relatório imprimível.
+- Notas: Painel docente com metas (75% permanência / mín. 18 concluintes, 80% frequência média / alerta < 7 sessões/mês, 85% Selo Base Segura, +10% Sentar/Levantar 30s), Protocolo de Segurança / SAMU 192, contato de emergência clicável, Radar de Evasão, liberação médica PAR-Q, validação dos 5 padrões, bateria física Sem 1/12, registro sem celular, edição por ID, links QR Code das 4 estações e relatório imprimível com linguagem cautelosa.
 
 ## T-009 — Orquestrador principal, navegação inferior fixa e registro de Service Worker [concluida]
 

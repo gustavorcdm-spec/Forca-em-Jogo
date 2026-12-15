@@ -26,6 +26,7 @@ const ui = {
   selectedStudentId: 'ALN-02',
   selectedPrescriptionId: 'PRESC-FASE-2',
   creatingNewStudent: false,
+  showSafetyProtocol: false,
   showRecoveryModal: false,
   workoutDraft: {
     checkedIn: Boolean(urlParams.checkin),
@@ -187,19 +188,19 @@ function renderFooter() {
       <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1.5">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FFD426] text-[#2E1065] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">
-            Projeto Demonstrativo · TCC
+            PCC II · IESB · Contrapartida (sem custo)
           </span>
           <p class="text-sm sm:text-base font-bold text-white leading-snug">
             Desenvolvido por <span class="text-[#FFD426] font-extrabold">${escapeHtml(APP_CONFIG.AUTHOR)}</span>
             <span class="block sm:inline text-xs font-medium text-[#DDD6FE] sm:ml-1.5">${escapeHtml(APP_CONFIG.INSTITUTION)}</span>
           </p>
           <p class="text-xs text-[#EDE9FE] font-medium">
-            ${escapeHtml(APP_CONFIG.FOOTER_DISCLAIMER)}
+            ${escapeHtml(APP_CONFIG.LOCATION_SHORT)} · Ciclo Março a Junho de 2027 · ${escapeHtml(APP_CONFIG.FOOTER_DISCLAIMER)}
           </p>
         </div>
 
         <div class="flex flex-col sm:items-end gap-1.5 text-xs shrink-0">
-          <span class="font-mono-num font-bold text-[#FFD426]">© 2026 ${escapeHtml(APP_CONFIG.APP_NAME)}</span>
+          <span class="font-mono-num font-bold text-[#FFD426]">© 2027 ${escapeHtml(APP_CONFIG.APP_NAME)}</span>
           <a href="${escapeHtml(APP_CONFIG.GITHUB_URL)}" target="_blank" rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 text-[#EDE9FE] hover:text-[#FFD426] font-bold underline decoration-[#FFD426]/60 underline-offset-4 transition">
             <span>Repositório GitHub</span>
@@ -241,6 +242,7 @@ function render() {
             selectedPrescriptionId: ui.selectedPrescriptionId,
             creatingNewStudent: ui.creatingNewStudent,
             turmaFilter: ui.turmaFilter,
+            showSafetyProtocol: ui.showSafetyProtocol,
           });
   } else {
     if (ui.route === 'screening') {
@@ -494,6 +496,9 @@ function attachListeners() {
     } else if (action === 'set-turma-filter') {
       ui.turmaFilter = button.dataset.turma;
       render();
+    } else if (action === 'toggle-safety-protocol') {
+      ui.showSafetyProtocol = !ui.showSafetyProtocol;
+      render();
     } else if (action === 'select-prescription') {
       ui.selectedPrescriptionId = button.dataset.prescriptionId;
       render();
@@ -623,11 +628,19 @@ function attachListeners() {
       for (const q of PARQ_QUESTIONS) {
         parqAnswers[q.id] = fd.get(q.id) === 'yes';
       }
+      const emergencyContactName = String(fd.get('emergencyContactName') || '').trim();
+      const emergencyContactPhone = String(fd.get('emergencyContactPhone') || '').trim();
       await syncEngine.mutate('saveScreening', {
         studentId: student.id,
+        emergencyContactName,
+        emergencyContactPhone,
         screening: {
           tcleAccepted: fd.get('tcleAccepted') === 'on',
           tcleAcceptedAt: new Date().toISOString(),
+          emergencyContact: {
+            name: emergencyContactName,
+            phone: emergencyContactPhone,
+          },
           anamnese: {
             goal: fd.get('goal') || '',
             history: fd.get('history') || '',
@@ -636,7 +649,7 @@ function attachListeners() {
           parqAnswers,
         },
       });
-      showToast('Triagem e PAR-Q salvos!', 'success');
+      showToast('Triagem, contato de emergência e PAR-Q salvos!', 'success');
     } else if (form.id === 'form-assessment-ipaq') {
       const student = getActiveStudent(state);
       const fd = new FormData(form);
@@ -734,12 +747,14 @@ function attachListeners() {
         id: studentId,
         code: String(fd.get('code') || studentId),
         name: String(fd.get('name') || '').trim(),
-        age: Number(fd.get('age') || 25),
-        turma: String(fd.get('turma') || 'A'),
+        age: Number(fd.get('age') || 30),
+        turma: String(fd.get('turma') || '1'),
         teamId: String(fd.get('teamId') || 'EQ-A1'),
         pin: String(fd.get('pin') || '1025'),
         currentWeek: Number(fd.get('currentWeek') || 1),
         consecutiveAbsences: Number(fd.get('consecutiveAbsences') || 0),
+        emergencyContactName: String(fd.get('emergencyContactName') || '').trim(),
+        emergencyContactPhone: String(fd.get('emergencyContactPhone') || '').trim(),
       });
       ui.creatingNewStudent = false;
       ui.selectedStudentId = studentId;
